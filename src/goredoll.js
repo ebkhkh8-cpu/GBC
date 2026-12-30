@@ -65,45 +65,16 @@ class GoreDoll{
    const h=scared?.036:.018;ln(at(x,.03-h),at(x,.03+h),scared?.033:.024,white);ln(at(x,.022,.178),at(x,.04,.178),scared?.009:.012,ink);
    ln(at(x-s*.035,.085+(scared?.035:0)),at(x+s*.035,.085),.007,ink)}
   if(scared){ln(at(0,-.095),at(0,-.04),.032,ink);if(Math.sin(this.ft*5)>0)ln(at(.12,.09),at(.12,.05),.012,[.5,.75,1])}else ln(at(-.035,-.065),at(.035,-.065),.008,ink)}
- draw(){
-  const p=this.pts.map(a=>a.p),pale=this.dead?.75:1;
-  const tint=c=>this.frozen?[c[0]*.5,c[1]*.7,c[2]*.5+.5]:V.mul(c,pale);
-  const shirt=tint(this.shirt),shirtDark=tint(this.shirt.map(v=>v*.58));
-  const skin=tint(this.shock>0?[.6,.8,1]:this.blind>0?[.95,.35,.3]:SKIN);
-  const pants=tint(PANTS),shoe=tint([.055,.065,.085]),belt=tint([.07,.075,.09]);
-  // Chunky torso, collar and waist details in the same angular low-poly style.
-  R.bone(p[1],p[2],.235,shirt);
-  R.bone(V.add(p[1],[0,-.045,0]),V.add(p[2],[0,.055,0]),.245,shirt);
-  R.bone(V.add(p[1],[0,-.26,0]),V.add(p[1],[0,-.31,0]),.19,belt);
-  R.bone(V.add(p[1],[-.13,-.04,.015]),V.add(p[1],[.13,-.04,.015]),.025,shirtDark);
-  R.bone(V.add(p[1],[-.16,-.16,.02]),V.add(p[1],[-.09,-.25,.02]),.035,shirtDark);
-  R.bone(V.add(p[1],[.16,-.16,.02]),V.add(p[1],[.09,-.25,.02]),.035,shirtDark);
-  // Separate upper arms, forearms, cuffs and blocky hands.
-  for(const [shoulder,hand] of [[3,4],[5,6]]){
-   R.bone(p[1],p[shoulder],.09,shirt);
-   const mid=V.add(p[shoulder],V.mul(V.sub(p[hand],p[shoulder]),.52));
-   R.bone(p[shoulder],mid,.071,shirt);
-   R.bone(mid,p[hand],.061,skin);
-   const dir=V.norm(V.sub(p[hand],mid));
-   R.bone(V.add(mid,V.mul(dir,.02)),V.add(mid,V.mul(dir,.16)),.066,shirtDark);
-   R.bone(p[hand],V.add(p[hand],V.mul(dir,.11)),.052,skin);
-  }
-  // Trouser legs and squared boots.
-  for(const [hip,knee,ankle,side] of [[2,7,8,-1],[2,9,10,1]]){
-   const h=V.add(p[hip],[side*.075,0,0]);
-   R.bone(h,p[knee],.105,pants);
-   R.bone(p[knee],p[ankle],.082,pants);
-   const foot=V.add(p[ankle],[0,-.035,.10]);
-   R.bone(p[ankle],foot,.085,shoe);
-   R.bone(V.add(p[knee],[0,-.025,0]),V.add(p[knee],[0,-.085,0]),.088,shirtDark);
-  }
-  // Neck and a cuboid head replace the old thin head bar.
-  R.bone(p[1],p[0],.09,skin);
-  R.box(p[0][0],p[0][1],p[0][2],.34,.38,.31,skin);
-  const hair=tint(this.shirt.map((v,i)=>i===0?v*.42:i===1?v*.34:v*.3));
-  R.box(p[0][0],p[0][1]+.19,p[0][2]+.015,.35,.085,.33,hair);
-  R.box(p[0][0]-.17,p[0][1]+.075,p[0][2],.045,.17,.29,hair);
-  R.box(p[0][0]+.17,p[0][1]+.075,p[0][2],.045,.17,.29,hair);
-  this.face(p,V.norm(V.sub(p[0],p[1])),tint);
-  for(const w of this.wounds)R.box(...V.add(p[w.part],w.off),.08,.08,.08,[.4,0,0]);
- }
+ draw(){const p=this.pts.map(a=>a.p),pale=this.dead?.75:1,tint=c=>this.frozen?[c[0]*.5,c[1]*.7,c[2]*.5+.5]:V.mul(c,pale);
+  for(const[a,b,t,,c]of BONES)R.bone(p[a],p[b],t,tint(c||this.shirt));
+  // Extra low-poly clothing volumes; physics points and injury logic stay unchanged.
+  const mid=(a,b)=>V.mul(V.add(p[a],p[b]),.5);
+  const shirt=tint(this.shirt),pants=tint(PANTS),skin=tint(this.shock>0?[.6,.8,1]:this.blind>0?[.95,.35,.3]:SKIN);
+  R.box(...mid(1,2),.34,.48,.23,shirt);
+  R.box(...mid(2,7),.15,.28,.16,pants);
+  R.box(...mid(2,9),.15,.28,.16,pants);
+  R.box(...p[0],.30,.34,.28,skin);
+  const up=V.norm(V.sub(p[0],p[1]));
+  this.face(p,up,tint);
+  for(const w of this.wounds)R.box(...V.add(p[w.part],w.off),.08,.08,.08,[.4,0,0])}
+}
