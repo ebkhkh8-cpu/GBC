@@ -79,12 +79,13 @@ class GoreDoll{
   R.bone(V.add(p[1],[-.16,-.16,.02]),V.add(p[1],[-.09,-.25,.02]),.035,shirtDark);
   R.bone(V.add(p[1],[.16,-.16,.02]),V.add(p[1],[.09,-.25,.02]),.035,shirtDark);
   // Separate upper arms, forearms, cuffs and blocky hands.
-  for(const [shoulder,elbow,hand] of [[3,4,4],[5,6,6]]){
+  for(const [shoulder,hand] of [[3,4],[5,6]]){
    R.bone(p[1],p[shoulder],.09,shirt);
-   R.bone(p[shoulder],p[elbow],.075,shirt);
-   R.bone(p[elbow],p[hand],.061,skin);
-   const dir=V.norm(V.sub(p[hand],p[elbow]));
-   R.bone(V.add(p[elbow],V.mul(dir,.72)),V.add(p[elbow],V.mul(dir,.94)),.066,shirtDark);
+   const mid=V.add(p[shoulder],V.mul(V.sub(p[hand],p[shoulder]),.52));
+   R.bone(p[shoulder],mid,.071,shirt);
+   R.bone(mid,p[hand],.061,skin);
+   const dir=V.norm(V.sub(p[hand],mid));
+   R.bone(V.add(mid,V.mul(dir,.02)),V.add(mid,V.mul(dir,.16)),.066,shirtDark);
    R.bone(p[hand],V.add(p[hand],V.mul(dir,.11)),.052,skin);
   }
   // Trouser legs and squared boots.
