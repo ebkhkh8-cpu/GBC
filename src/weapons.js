@@ -11,6 +11,7 @@ update(dt,G){this.cd-=dt;if(this.rel){this.rel-=dt;if(this.rel<=0){this.rel=0;th
  const auto=w.auto||w.kind==='spray';if(!auto&&this.latched)return;this.latched=true;this.cd=w.rate;
  if(w.mag)this.ammo[w.id]--;
  const eye=G.eye(),dir=G.dir();
+ G.scare(eye,w.silenced?5:w.range?4:18);
  if(w.kind==='spray'){for(let i=0;i<4;i++)FX.puff(G.muzzle(),V.add(V.mul(dir,7),[Math.random()-.5,Math.random()-.5,Math.random()-.5]),[1,.55,.1],.5,.09);
   for(const d of G.dolls){const to=V.sub(d.pts[0].p,eye),l=V.len(to);if(!d.dead&&l<w.range&&V.dot(V.mul(to,1/l),dir)>.9&&!rayWorld(eye,V.mul(to,1/l),l)){d.blind=7;d.stun=1}}return}
  if(w.kind==='taser'){const h=G.pick(eye,dir,w.range);FX.tracer(G.muzzle(),h.point);if(h.obj instanceof GoreDoll){h.obj.damage(h.part,w.dmg,h.point,dir,1,0);h.obj.shock=w.shock}G.shake=.1;return}
