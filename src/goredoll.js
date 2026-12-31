@@ -1,11 +1,11 @@
 // GoreDoll: 11 точек, кости, лимиты суставов, «мышцы», урон по зонам.
-const POSE=[[0,1.72,0],[0,1.38,0],[0,.95,0],[-.34,1.15,0],[-.42,.85,0],[.34,1.15,0],[.42,.85,0],[-.15,.52,0],[-.17,.1,0],[.15,.52,0],[.17,.1,0]];
+const POSE=[[0,1.78,.01],[0,1.45,0],[0,1,0],[-.29,1.19,-.01],[-.31,.9,.02],[.29,1.19,-.01],[.31,.9,.02],[-.11,.55,.015],[-.125,.09,0],[.11,.55,.015],[.125,.09,0]];
 const SKIN=[.85,.62,.48],PANTS=[.16,.18,.28];
 // [a,b,толщина,зона,цвет]
 const BONES=[[1,2,.17,'torso'],[1,3,.07,'arm'],[3,4,.06,'arm',SKIN],[1,5,.07,'arm'],[5,6,.06,'arm',SKIN],[2,7,.09,'leg',PANTS],[7,8,.075,'leg',PANTS],[2,9,.09,'leg',PANTS],[9,10,.075,'leg',PANTS]];
 const MULT={head:2.5,torso:1,arm:.6,leg:.7};
 const LINKS=[...[[0,1],[1,2],[1,3],[3,4],[1,5],[5,6],[2,7],[7,8],[2,9],[9,10]].map(([a,b])=>[a,b,V.len(V.sub(POSE[a],POSE[b]))]),
- [0,2,.68,1],[1,4,.3,1],[1,6,.3,1],[2,8,.5,1],[2,10,.5,1],[7,9,.22,1],[8,10,.2,1],[3,5,.4,1],[1,7,.7,1],[1,9,.7,1],[0,3,.3,1],[0,5,.3,1]];
+ [0,2,.7,1],[1,4,.3,1],[1,6,.3,1],[2,8,.52,1],[2,10,.52,1],[7,9,.18,1],[8,10,.17,1],[3,5,.4,1],[1,7,.7,1],[1,9,.7,1],[0,3,.3,1],[0,5,.3,1]];
 class GoreDoll{
  constructor(pos){this.pts=POSE.map((q,i)=>new Pt(V.add(pos,q),i===0?.16:i<3?.15:.09));
   this.shirt=[Math.random()*.6+.1,Math.random()*.5+.1,Math.random()*.6+.15];
@@ -29,11 +29,12 @@ class GoreDoll{
   integrate(this.pts,dt);
   if(!this.dead&&this.down<=0&&this.legs>0){
    const pel=this.pts[2].p;
-   if(this.power===0){this.root=[pel[0],Math.max(0,pel[1]-.95),pel[2]];const g=rayWorld([pel[0],pel[1]+.3,pel[2]],[0,-1,0],6);if(g)this.root[1]=pel[1]+.3-g.t}
+   if(this.power===0){this.root=[pel[0],Math.max(0,pel[1]-1),pel[2]];const g=rayWorld([pel[0],pel[1]+.3,pel[2]],[0,-1,0],6);if(g)this.root[1]=pel[1]+.3-g.t}
    this.power=Math.min(1,this.power+dt*(this.fear>0?1.4:.7));if(this.fear>0&&this.fs&&this.stun<=0&&this.blind<=0){if(this.power>.8)this.panic(dt,player);if(this.car)return}else this.ai(dt,player);
-   const c=Math.cos(this.yaw),s=Math.sin(this.yaw),k=.22*this.power*this.power,sw=Math.sin(this.phase)*this.walk;
+   const c=Math.cos(this.yaw),s=Math.sin(this.yaw),k=.3*this.power*this.power,sw=Math.sin(this.phase)*this.walk;
    POSE.forEach((q,i)=>{let[x,y,z]=q;
-    if(i===7||i===8){z+=sw*(i===8?.35:.18)}if(i===9||i===10){z-=sw*(i===10?.35:.18)}
+    if(i===7||i===8){z+=sw*(i===8?.32:.16);if(i===8)y+=Math.max(0,Math.cos(this.phase))*.09*this.walk}if(i===9||i===10){z-=sw*(i===10?.32:.16);if(i===10)y+=Math.max(0,-Math.cos(this.phase))*.09*this.walk}
+    if(i===4||i===3){z-=sw*(i===4?.22:.08)}if(i===6||i===5){z+=sw*(i===6?.22:.08)}
     if(this.blind>0&&(i===4||i===6)){x*=.2;y=1.65;z=.22}
     if(this.blind>0&&i<2){z+=.2+Math.sin(this.phase*3)*.08;y-=.12}
     const fs=this.blind>0?null:this.fs;

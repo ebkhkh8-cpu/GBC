@@ -12,7 +12,7 @@ void main(){vp=p;vn=n;vc=c;gl_Position=m*vec4(p,1.);}`));
 gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 vp,vn;varying vec4 vc;uniform vec3 eye,fog,sun,fp;uniform float flash;
 void main(){vec3 col=vc.rgb;if(dot(vn,vn)>.1){vec3 n=normalize(vn);float d=max(dot(n,sun),0.);
 col*=.36+.16*n.y+.62*d;vec3 l=fp-vp;float q=length(l);col+=vc.rgb*vec3(1.,.7,.35)*flash*max(dot(n,l/q),0.)*4./(1.+q*q*.2);}
-float f=smoothstep(25.,80.,length(vp-eye));col=mix(col,fog,f);col=col/(col+.18)*1.18;gl_FragColor=vec4(col,vc.a);}`));
+float f=smoothstep(25.,80.,length(vp-eye));col=pow(col,vec3(1.18));col=mix(col,fog,f);col=col/(col+.18)*1.18;gl_FragColor=vec4(col,vc.a);}`));
 gl.linkProgram(p);gl.useProgram(p);this.u={};for(const k of['m','eye','fog','sun','fp','flash'])this.u[k]=gl.getUniformLocation(p,k);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
 [['p',3,0],['n',3,12],['c',4,24]].forEach(([a,s,o])=>{const l=gl.getAttribLocation(p,a);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,40,o)});
