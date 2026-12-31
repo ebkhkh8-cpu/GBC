@@ -1,0 +1,4 @@
+__pycache__/
+android/app/build/
+android/build/
+android/.gradle/

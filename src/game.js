@@ -77,17 +77,14 @@ render(){const m=MAPS[this.map],sh=this.shake,c={pos:V.add(this.cam.pos,[(Math.r
  for(const b of m.boxes)R.box(...b);
  for(const z of m.hazards)R.box(z.x,.02,z.z,z.w,.04,z.d,z.c);
  for(const d of this.dolls)d.draw();for(const o of this.props)o.draw();for(const v of this.vehicles)v.draw(false);for(const s of this.shots)R.box(...s.p,.18,.18,.18,[.25,.3,.15]);
- FX.draw();if(!this.driving)this.viewmodel();R.flush(false);
+ FX.draw();R.flush(false);
  // тени-пятна, затем прозрачное
  for(const o of[...this.dolls,...this.props]){const p=o.center?o.center():o.pts[2].p,h=rayWorld(p,[0,-1,0],8);if(!h)continue;const y=p[1]-h.t+.012,r=o.type==='car'?1.7:.55,a=[0,0,0,.35*(1-h.t/8)];
   for(let i=0;i<10;i++){const q=j=>[p[0]+Math.cos(j*.628)*r,y,p[2]+Math.sin(j*.628)*r];R.vert([p[0],y,p[2]],[0,0,0],a);R.vert(q(i),[0,0,0],a);R.vert(q(i+1),[0,0,0],a)}}
  for(const v of this.vehicles){const h=rayWorld(V.add(v.pos,[0,.5,0]),[0,-1,0],8);if(h){const y=v.pos[1]+.5-h.t+.012,q=(x,z)=>{const p=v.world([x*v.s.hw*1.1,0,z*v.s.hl*1.05]);p[1]=y;return p};R.quad(q(-1,-1),q(1,-1),q(1,1),q(-1,1),[0,0,0,.35],[0,0,0])}}
-  FX.drawAlpha();for(const v of this.vehicles)v.draw(true);R.flush(true)},
-viewmodel(){const w=ARSENAL.w,d=this.dir(),y=this.cam.yaw,r=[Math.cos(y),0,-Math.sin(y)],u=V.cross(r,d),e=this.cam.pos;
- const at=(x,h,z)=>V.add(e,V.add(V.mul(r,x),V.add(V.mul(u,h),V.mul(d,z)))),k=this.kick*.08,sw=this.swing;
- if(!w){R.bone(at(.2,-.2,.3),at(.16,-.16,.55),.035,[.15,.16,.2]);R.bone(at(.16,-.12,.5),at(.16,-.12,.57),.018,[.1,.9,1]);return}
- if(w.range&&!w.kind){R.bone(at(.25-sw*.3,-.25,.45),at(.22-sw*.4,-.25+w.len*.4*(1-sw),.45+w.len*(.2+sw*.5)),.018,[.75,.76,.8]);return}
- const big=ARSENAL.cat===3,L=big?.45:.22;R.bone(at(.2,-.2,.4-k),at(.17,-.17,.4+L-k),big?.035:.025,[.13,.13,.14]);R.bone(at(.2,-.3,.38-k),at(.2,-.21,.42-k),.022,[.3,.2,.12])},
+  FX.drawAlpha();for(const v of this.vehicles)v.draw(true);R.flush(true);
+  if(!this.driving){R.gl.clear(R.gl.DEPTH_BUFFER_BIT);this.viewmodel();R.flush(false)}},
+viewmodel(){drawViewmodel(this)},
 hud(){const a=ARSENAL,w=a.w,al=this.dolls.filter(d=>!d.dead).length;
  $('info').textContent=`${MAPS[this.map].name} · живых ${al}/${this.dolls.length} · кровь ${FX.gore} · ${this.fps|0} FPS`;
  $('wep').textContent=w?`${a.names[a.cat]}: ${w.name}${w.mag?'  '+(a.rel?'перезарядка…':a.rounds()+'/'+w.mag):''}`:`RCV4 ▸ ${RCV4.modes[RCV4.mode][1]}`;
