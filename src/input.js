@@ -1,9 +1,9 @@
 (()=>{const cv=$('c');
 const look=(dx,dy,s)=>{s*=G.sens;G.cam.yaw-=dx*s;G.cam.pitch=Math.max(-1.5,Math.min(1.5,G.cam.pitch-dy*s))};
 const fire=v=>{G.firing=v;if(!v)ARSENAL.latched=false};
-const acts={reload:()=>ARSENAL.reload(),mode:()=>G.openArsenal(0),menu:()=>G.openMenu(),map:()=>G.load(G.map+1),gore:()=>{FX.gore=(FX.gore+1)%4;if(!FX.gore)FX.decals.clear()},jump:()=>G.jump=true,use:()=>G.use(),lock:()=>G.lock(),alt:()=>{if(ARSENAL.cat===0)RCV4.alt(G);else G.aim=!G.aim}};
+const acts={reload:()=>ARSENAL.reload(),mode:()=>G.openArsenal(0),menu:()=>G.openMenu(),map:()=>G.load(G.map+1),gore:()=>{FX.gore=(FX.gore+1)%4;if(!FX.gore)FX.decals.clear()},jump:()=>G.jump=true,drop:()=>G.dropWeapon(),use:()=>G.use(),lock:()=>G.lock(),alt:()=>{if(ARSENAL.cat===0)RCV4.alt(G);else G.aim=!G.aim}};
 addEventListener('keydown',e=>{if(G.paused)return;G.keys[e.code]=true;if(e.repeat)return;const n=+e.key;if(n>=1&&n<=5)ARSENAL.select(n-1);
- const a={KeyR:'reload',KeyQ:'mode',KeyM:'map',KeyG:'gore',KeyE:'use',KeyL:'lock'}[e.code];if(a)acts[a]()});
+ const a={KeyR:'reload',KeyQ:'mode',KeyM:'map',KeyG:'gore',KeyE:'use',KeyT:'drop',KeyL:'lock'}[e.code];if(a)acts[a]()});
 addEventListener('keyup',e=>G.keys[e.code]=false);
 cv.addEventListener('mousedown',e=>{if(G.touch)return;if(!document.pointerLockElement){cv.requestPointerLock?.();return}e.button===2?acts.alt():fire(true)});
 addEventListener('mouseup',()=>{if(!G.touch)fire(false)});
