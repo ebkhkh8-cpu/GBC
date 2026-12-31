@@ -1,18 +1,32 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>GBC</title><style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:14px system-ui;user-select:none;-webkit-user-select:none;touch-action:none}
-canvas{width:100%;height:100%;display:block}
+canvas{width:100%;height:100%;display:block}[hidden]{display:none!important}
+svg{fill:currentColor;pointer-events:none}
 .o{position:fixed;text-shadow:0 1px 3px #000}#vig{inset:0;pointer-events:none;box-shadow:inset 0 0 140px #000b}
-#info{left:10px;top:8px;font-size:12px;pointer-events:none}#wep{left:50%;top:28px;transform:translateX(-50%);white-space:nowrap;font-weight:700;pointer-events:none}
+#info{left:60px;top:10px;font-size:11px;pointer-events:none}#wep{left:50%;top:26px;transform:translateX(-50%);white-space:nowrap;font-weight:700;pointer-events:none}
+#note{left:50%;top:48px;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
 #x,#hit{left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;font-size:20px}#hit{color:#f33;font-size:34px;opacity:0}
-button{font:600 13px system-ui;color:#fff;background:#0008;border:1px solid #fff5;border-radius:10px;padding:9px 11px;touch-action:none}
-#cats{left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:5px}#cats button{padding:8px 7px;font-size:12px}
-#side{right:8px;top:52px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#fire{position:fixed;right:22px;bottom:70px;width:78px;height:78px;border-radius:50%;background:#c2262699}
-#wheel{left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(340px,92vw);z-index:2}#wheel[hidden]{display:none}
-</style></head><body><canvas id="c"></canvas><div id="vig" class="o"></div><div id="info" class="o"></div><div id="wep" class="o"></div><div id="note" class="o" style="left:50%;top:50px;transform:translateX(-50%);white-space:nowrap;pointer-events:none"></div><div id="x" class="o">+</div><div id="hit" class="o">✕</div>
-<div id="side" class="o"><button data-a="mode">Режим</button><button data-a="map">Карта</button><button data-a="reload">Заряд</button><button data-a="alt">Альт</button><button data-a="jump">Прыжок / Ручник</button><button data-a="gore">Кровь</button><button data-a="use">Сесть/Выйти</button><button data-a="lock">Замок</button></div>
-<button id="fire">ОГОНЬ</button><div id="cats" class="o"><button data-c="0">RCV4</button><button data-c="1">Холод.</button><button data-c="2">Малое</button><button data-c="3">Большое</button><button data-c="4">Спец</button></div>
-<div id="wheel" class="o" hidden></div>
+button{position:fixed;width:50px;height:50px;padding:11px;color:#fff;background:#12161ccc;border:2px solid #ff7a1a88;border-radius:14px;touch-action:none}
+button:active{background:#ff7a1a}button svg{width:100%;height:100%}
+#fire{right:26px;bottom:74px;width:84px;height:84px;padding:20px;border-radius:50%;background:#ff5a1acc;border-color:#ffd0a0}
+.dock{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:4px}
+.slot{width:66px;height:46px;background:#12161ccc;border-bottom:3px solid #0000;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 2px}
+.slot.on{border-color:#ff7a1a;background:#2a1d14ee;color:#ffb070}.slot svg{width:56px;height:28px}.slot span{font-size:9px;white-space:nowrap;overflow:hidden;max-width:62px}
+.sheet{position:fixed;inset:6% 6%;background:#0e1116f2;border:1px solid #ff7a1a66;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;z-index:3}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{padding:7px 12px;border-radius:8px;background:#fff1;font-weight:700}.tab.on{background:#ff7a1a;color:#111}.tab.x{margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;overflow:auto;touch-action:pan-y}
+.card{height:74px;border-radius:10px;background:#fff1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;text-align:center}.card.on{outline:2px solid #ff7a1a}.card svg{width:90px;height:38px}
+.menu{position:fixed;inset:0;z-index:5;background:linear-gradient(90deg,#090b0ff5 0,#090b0fd0 340px,#090b0f30 100%);overflow:auto;touch-action:pan-y}
+.panel{width:260px;padding:14px 0 14px 8vw;display:flex;flex-direction:column;gap:7px}
+h1{margin:0;font:900 56px/1 system-ui;letter-spacing:6px;font-style:italic}h1 em{color:#ff7a1a}.panel p{margin:0 0 6px;font-size:11px;letter-spacing:3px;color:#aab}
+.mb{padding:10px 16px;background:#fff1;border-left:4px solid #ff7a1a;font-weight:700;border-radius:0 8px 8px 0}.mb.go{background:#ff7a1a;color:#111}.help{font-size:12px;line-height:1.6;color:#ccd}
+.stick{position:fixed;width:100px;height:100px;margin:-50px;border-radius:50%;border:2px solid #fff5;pointer-events:none}.stick i{position:absolute;left:28px;top:28px;width:44px;height:44px;border-radius:50%;background:#ff7a1acc}
+</style></head><body><canvas id="c"></canvas><div id="vig" class="o"></div><div id="info" class="o"></div><div id="wep" class="o"></div><div id="note" class="o"></div><div id="x" class="o">+</div><div id="hit" class="o">✕</div>
+<button data-a="menu" data-i="menu" style="left:8px;top:8px;width:42px;height:42px;padding:8px" title="Меню"></button>
+<button data-a="use" data-i="use" style="right:8px;top:8px" title="Сесть/Выйти"></button><button data-a="lock" data-i="lock" style="right:66px;top:8px" title="Замок"></button>
+<button data-a="alt" data-i="alt" style="right:122px;bottom:108px" title="Альт"></button><button data-a="reload" data-i="reload" style="right:110px;bottom:52px" title="Заряд"></button>
+<button data-a="jump" data-i="jump" style="right:30px;bottom:170px" title="Прыжок / ручник"></button>
+<button id="fire" data-i="fire" title="Огонь"></button>
 <script>
 const WEAPONS={"melee": [{"id": "knife", "name": "Нож", "dmg": 24, "impulse": 2, "range": 1.9, "rate": 0.3, "blood": 14, "len": 0.35}, {"id": "bat", "name": "Бита", "dmg": 20, "impulse": 10, "range": 2.3, "rate": 0.7, "blood": 6, "len": 0.9, "stun": 1.5, "arc": 0.25}, {"id": "crowbar", "name": "Лом", "dmg": 32, "impulse": 7, "range": 2.2, "rate": 0.65, "blood": 12, "len": 0.8}, {"id": "axe", "name": "Топор", "dmg": 60, "impulse": 8, "range": 2.2, "rate": 1.0, "blood": 30, "len": 0.8}, {"id": "katana", "name": "Катана", "dmg": 48, "impulse": 4, "range": 2.7, "rate": 0.45, "blood": 34, "len": 1.1, "arc": 0.35}], "small": [{"id": "g17", "name": "G-17", "dmg": 22, "impulse": 3, "rate": 0.16, "mag": 17, "reload": 1.3, "spread": 0.015, "recoil": 0.018}, {"id": "deagle", "name": "Hawk .50", "dmg": 55, "impulse": 9, "rate": 0.4, "mag": 7, "reload": 1.7, "spread": 0.012, "recoil": 0.07}, {"id": "revolver", "name": "Револьвер .357", "dmg": 46, "impulse": 7, "rate": 0.45, "mag": 6, "reload": 2.4, "spread": 0.008, "recoil": 0.055, "noCasing": true}, {"id": "uzi", "name": "Micro SMG", "dmg": 14, "impulse": 2, "rate": 0.065, "mag": 32, "reload": 1.6, "spread": 0.05, "recoil": 0.012, "auto": true}, {"id": "silenced", "name": "Тихий .45", "dmg": 30, "impulse": 4, "rate": 0.22, "mag": 12, "reload": 1.5, "spread": 0.01, "recoil": 0.02, "silenced": true}], "big": [{"id": "ak", "name": "AK", "dmg": 30, "impulse": 4, "rate": 0.1, "mag": 30, "reload": 2.3, "spread": 0.028, "recoil": 0.028, "auto": true}, {"id": "m4", "name": "M4", "dmg": 26, "impulse": 3.5, "rate": 0.08, "mag": 30, "reload": 2.0, "spread": 0.018, "recoil": 0.018, "auto": true}, {"id": "bullpup", "name": "Bullpup", "dmg": 27, "impulse": 3.5, "rate": 0.09, "mag": 30, "reload": 2.6, "spread": 0.014, "recoil": 0.02, "auto": true}, {"id": "pump", "name": "Помповый дробовик", "dmg": 13, "impulse": 3, "rate": 0.85, "mag": 8, "reload": 3.0, "spread": 0.09, "recoil": 0.09, "pellets": 9}, {"id": "autoshot", "name": "Авто-дробовик", "dmg": 10, "impulse": 2.5, "rate": 0.25, "mag": 12, "reload": 2.8, "spread": 0.11, "recoil": 0.05, "pellets": 8, "auto": true}, {"id": "sniper", "name": "Снайперка", "dmg": 95, "impulse": 12, "rate": 1.3, "mag": 5, "reload": 3.0, "spread": 0.001, "recoil": 0.1, "pierce": true, "zoom": 0.45}, {"id": "dmr", "name": "Марксманская", "dmg": 52, "impulse": 7, "rate": 0.32, "mag": 15, "reload": 2.4, "spread": 0.005, "recoil": 0.045, "zoom": 0.65}, {"id": "lmg", "name": "Пулемёт", "dmg": 28, "impulse": 4.5, "rate": 0.07, "mag": 100, "reload": 5.0, "spread": 0.045, "recoil": 0.022, "auto": true}, {"id": "gl", "name": "Гранатомёт", "dmg": 110, "impulse": 16, "rate": 0.8, "mag": 6, "reload": 3.5, "spread": 0.01, "recoil": 0.08, "projectile": {"speed": 22, "gravity": 14, "radius": 4}, "noCasing": true}, {"id": "rpg", "name": "РПГ", "dmg": 180, "impulse": 24, "rate": 1.0, "mag": 1, "reload": 3.2, "spread": 0.004, "recoil": 0.12, "projectile": {"speed": 42, "gravity": 1, "radius": 5.5}, "noCasing": true}], "special": [{"id": "knuckles", "name": "Кастет", "dmg": 14, "impulse": 15, "range": 1.8, "rate": 0.4, "blood": 6, "stun": 4, "len": 0.15}, {"id": "pepper", "name": "Перцовый баллончик", "kind": "spray", "range": 4, "rate": 0.06, "mag": 100, "reload": 2}, {"id": "taser", "name": "Тазер", "kind": "taser", "range": 7, "rate": 1.2, "mag": 2, "reload": 2, "dmg": 6, "shock": 3.5}]};
 // Минимальный WebGL-рендер: всё геометрия за кадр пишется в один буфер.
@@ -614,16 +628,14 @@ hud(){const a=ARSENAL,w=a.w,al=this.dolls.filter(d=>!d.dead).length;
  const v=this.driving||this.nearCar();if(this.driving)$('wep').textContent=`${v.s.name} · ${v.speed*3.6|0} км/ч · ${Math.max(0,v.hp/v.s.hp*100|0)}%`;
  $('note').textContent=this.noteT>0?this.note:v&&!this.driving?`${v.s.name}${v.locked?' · заперто':''}`:''},
 frame(t){const real=Math.min(.1,(t-(this.last||t))/1000);this.last=t;this.fps=(this.fps||60)*.95+(real?1/real:60)*.05;
- if(this.hitstop>0)this.hitstop-=real;else{this.acc=Math.min((this.acc||0)+real,.05);while(this.acc>=1/60){this.step(1/60);this.acc-=1/60}}
+ if(this.paused){}else if(this.hitstop>0)this.hitstop-=real;else{this.acc=Math.min((this.acc||0)+real,.05);while(this.acc>=1/60){this.step(1/60);this.acc-=1/60}}
  this.shake=Math.max(0,this.shake-real*1.5);this.kick*=Math.pow(.002,real);this.flash=Math.max(0,this.flash-real*12);this.swing=Math.max(0,this.swing-real*5);
  this.render();this.hud();requestAnimationFrame(t=>this.frame(t))}};
-(()=>{const cv=$('c'),wheel=$('wheel');
-const look=(dx,dy,s)=>{G.cam.yaw-=dx*s;G.cam.pitch=Math.max(-1.5,Math.min(1.5,G.cam.pitch-dy*s))};
+(()=>{const cv=$('c');
+const look=(dx,dy,s)=>{s*=G.sens;G.cam.yaw-=dx*s;G.cam.pitch=Math.max(-1.5,Math.min(1.5,G.cam.pitch-dy*s))};
 const fire=v=>{G.firing=v;if(!v)ARSENAL.latched=false};
-const toggleWheel=()=>{wheel.hidden=!wheel.hidden;if(!wheel.hidden)document.exitPointerLock?.()};
-RCV4.modes.forEach(([,n],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{ARSENAL.cat=0;RCV4.set(i);wheel.hidden=true};wheel.appendChild(b)});
-const acts={reload:()=>ARSENAL.reload(),mode:toggleWheel,map:()=>G.load(G.map+1),gore:()=>{FX.gore=(FX.gore+1)%4;if(!FX.gore)FX.decals.clear()},jump:()=>G.jump=true,use:()=>G.use(),lock:()=>G.lock(),alt:()=>{if(ARSENAL.cat===0)RCV4.alt(G);else G.aim=!G.aim}};
-addEventListener('keydown',e=>{G.keys[e.code]=true;if(e.repeat)return;const n=+e.key;if(n>=1&&n<=5)ARSENAL.select(n-1);
+const acts={reload:()=>ARSENAL.reload(),mode:()=>G.openArsenal(0),menu:()=>G.openMenu(),map:()=>G.load(G.map+1),gore:()=>{FX.gore=(FX.gore+1)%4;if(!FX.gore)FX.decals.clear()},jump:()=>G.jump=true,use:()=>G.use(),lock:()=>G.lock(),alt:()=>{if(ARSENAL.cat===0)RCV4.alt(G);else G.aim=!G.aim}};
+addEventListener('keydown',e=>{if(G.paused)return;G.keys[e.code]=true;if(e.repeat)return;const n=+e.key;if(n>=1&&n<=5)ARSENAL.select(n-1);
  const a={KeyR:'reload',KeyQ:'mode',KeyM:'map',KeyG:'gore',KeyE:'use',KeyL:'lock'}[e.code];if(a)acts[a]()});
 addEventListener('keyup',e=>G.keys[e.code]=false);
 cv.addEventListener('mousedown',e=>{if(G.touch)return;if(!document.pointerLockElement){cv.requestPointerLock?.();return}e.button===2?acts.alt():fire(true)});
@@ -644,7 +656,52 @@ f.addEventListener('pointermove',e=>{if(G.firing&&f.lx!==undefined)look(e.client
 for(const n of['pointerup','pointercancel'])f.addEventListener(n,()=>{f.lx=undefined;fire(false)});
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();acts[b.dataset.a]()}));
 const jb=document.querySelector('[data-a=jump]');jb.addEventListener('pointerdown',()=>G.hand=true);for(const n of['pointerup','pointercancel','pointerleave'])jb.addEventListener(n,()=>G.hand=false);
-document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();ARSENAL.select(+b.dataset.c)}));
 })();
 R.init($('c'));G.load(0);requestAnimationFrame(t=>G.frame(t));
+// Интерфейс GBC: главное меню, док оружия, арсенал, джойстик.
+(()=>{const ui=document.createElement('div');document.body.appendChild(ui);
+const el=(cls,html,parent=ui)=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html||'';parent.appendChild(e);return e};
+const svg=(p,w='0 0 24 24')=>`<svg viewBox="${w}">${p}</svg>`;
+// силуэт оружия строится из его же 3D-модели (вид сбоку)
+function icon(id){const g=GUNS[id];if(!g)return svg('<path d="M3 9h11l4-4 3 3-4 4v4h-5v-3H8l-2 8H3l1-8H3z"/>');
+ let x0=9,x1=-9,y0=9,y1=-9,s='';
+ for(const m of g.m){let z,y,w,h,a=0;if(m[0]==='b'){[,,y,z,,h,w,,a=0]=m}else{y=m[2];w=m[4]-m[3];z=m[3]+w/2;h=m[5]*2}
+  x0=Math.min(x0,z-w/2);x1=Math.max(x1,z+w/2);y0=Math.min(y0,-y-h/2);y1=Math.max(y1,-y+h/2);
+  s+=`<rect x="${z-w/2}" y="${-y-h/2}" width="${w}" height="${h}" transform="rotate(${-a*57.3} ${z} ${-y})"/>`}
+ return svg(s,`${x0-.03} ${y0-.03} ${x1-x0+.06} ${y1-y0+.06}`)}
+const list=c=>c?WEAPONS[ARSENAL.cats[c]]:null;
+// док из пяти слотов
+const dock=el('dock'),slots=ARSENAL.names.map((n,c)=>{const b=el('slot','',dock);b.onpointerdown=e=>{e.preventDefault();if(ARSENAL.cat===c)openArsenal(c);else{ARSENAL.cat=c;ARSENAL.rel=0;ARSENAL.cd=.2;RCV4.held=null}};return b});
+let shown='';setInterval(()=>{const key=ARSENAL.cat+':'+ARSENAL.idx+':'+RCV4.mode;if(key===shown)return;shown=key;
+ slots.forEach((b,c)=>{const w=c?list(c)[ARSENAL.idx[c]]:null;b.className='slot'+(c===ARSENAL.cat?' on':'');b.innerHTML=icon(w?.id)+`<span>${w?w.name:RCV4.modes[RCV4.mode][1]}</span>`})},120);
+// арсенал: вкладки категорий и карточки
+const ars=el('sheet'),tabs=el('tabs','',ars),grid=el('grid','',ars);ars.hidden=true;
+function openArsenal(c){document.exitPointerLock?.();G.firing=false;ars.hidden=false;tabs.innerHTML='';grid.innerHTML='';
+ ARSENAL.names.forEach((n,i)=>{const t=el('tab'+(i===c?' on':''),n,tabs);t.onclick=()=>openArsenal(i)});el('tab x','✕',tabs).onclick=()=>ars.hidden=true;
+ const items=c?list(c).map((w,i)=>[w.name,w.id,i===ARSENAL.idx[c]]):RCV4.modes.map(([id,n],i)=>[n,null,i===RCV4.mode]);
+ items.forEach(([name,id,on],i)=>{el('card'+(on?' on':''),(c?icon(id):'')+`<span>${name}</span>`,grid).onclick=()=>{ARSENAL.cat=c;if(c){ARSENAL.idx[c]=i;ARSENAL.rel=0;ARSENAL.cd=.2}else RCV4.set(i);ars.hidden=true}})}
+// главное меню и пауза
+const menu=el('menu'),panel=el('panel','',menu);let started=false;G.paused=true;G.sens=1;
+const btn=(t,f,cls='')=>{el('mb '+cls,t,panel).onclick=f};
+const head=()=>panel.innerHTML='<h1>GB<em>C</em></h1><p>ПЕСОЧНИЦА С РЭГДОЛЛАМИ</p>';
+function main(){head();btn(started?'Продолжить':'Играть',play,'go');btn('Карта: '+MAPS[G.map].name,maps);btn('Настройки',settings);btn('Управление',help)}
+function maps(){head();MAPS.forEach((m,i)=>btn(m.name,()=>{G.load(i);main()},i===G.map?'go':''));btn('Назад',main)}
+function settings(){head();btn('Кровь: '+['выкл','мало','норма','много'][FX.gore],()=>{FX.gore=(FX.gore+1)%4;if(!FX.gore)FX.decals.clear();settings()});
+ btn('Чувствительность: '+G.sens.toFixed(1),()=>{G.sens=G.sens>=2?.5:G.sens+.25;settings()});btn('Очистить следы',()=>FX.clear());btn('Назад',main)}
+function help(){head();el('help','Слева экрана — ходьба, справа — обзор.<br>Слот внизу — выбрать оружие, повторное нажатие — весь арсенал.<br>ПК: WASD, мышь, 1–5, Q режим RCV4, E сесть, L замок, Esc меню.',panel);btn('Назад',main)}
+function play(){started=true;menu.hidden=true;G.paused=false}
+G.openMenu=()=>{menu.hidden=false;ars.hidden=true;G.paused=true;G.firing=false;G.move=[0,0];G.keys={};document.exitPointerLock?.();main()};
+G.openArsenal=openArsenal;main();
+addEventListener('keydown',e=>{if(e.code==='Escape')ars.hidden?G.openMenu():ars.hidden=true});
+// видимый джойстик
+const stick=el('stick','<i></i>'),knob=stick.firstChild;stick.hidden=true;let id=null,sx,sy;
+const cv=$('c');
+cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches)if(id===null&&t.clientX<innerWidth/2){id=t.identifier;sx=t.clientX;sy=t.clientY;stick.hidden=false;stick.style.left=sx+'px';stick.style.top=sy+'px';knob.style.transform=''}});
+cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===id){const x=t.clientX-sx,y=t.clientY-sy,k=Math.min(1,50/(Math.hypot(x,y)||1));knob.style.transform=`translate(${x*k}px,${y*k}px)`}});
+for(const n of['touchend','touchcancel'])cv.addEventListener(n,e=>{for(const t of e.changedTouches)if(t.identifier===id){id=null;stick.hidden=true}});
+// иконки кнопок
+const I={menu:'<path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>',use:'<path d="M5 11l2-5h10l2 5v7h-2v-2H7v2H5zm3-3l-1 3h10l-1-3z"/>',lock:'<path d="M7 10V7a5 5 0 0110 0v3h1v10H6V10zm2 0h6V7a3 3 0 00-6 0z"/>',
+jump:'<path d="M12 3l7 8h-4v6H9v-6H5zM6 19h12v2H6z"/>',alt:'<path d="M11 2h2v5h-2zm0 15h2v5h-2zM2 11h5v2H2zm15 0h5v2h-5zM10 10h4v4h-4z"/>',reload:'<path d="M12 5a7 7 0 107 7h-2a5 5 0 11-5-5v3l5-4-5-4z"/>',fire:'<path d="M13 2c1 5 6 7 6 13a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 1-8 3-10z"/>'};
+document.querySelectorAll('[data-i]').forEach(b=>b.innerHTML=svg(I[b.dataset.i]));
+})();
 </script></body></html>

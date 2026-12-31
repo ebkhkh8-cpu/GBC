@@ -1,16 +1,30 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>GBC</title><style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:14px system-ui;user-select:none;-webkit-user-select:none;touch-action:none}
-canvas{width:100%;height:100%;display:block}
+canvas{width:100%;height:100%;display:block}[hidden]{display:none!important}
+svg{fill:currentColor;pointer-events:none}
 .o{position:fixed;text-shadow:0 1px 3px #000}#vig{inset:0;pointer-events:none;box-shadow:inset 0 0 140px #000b}
-#info{left:10px;top:8px;font-size:12px;pointer-events:none}#wep{left:50%;top:28px;transform:translateX(-50%);white-space:nowrap;font-weight:700;pointer-events:none}
+#info{left:60px;top:10px;font-size:11px;pointer-events:none}#wep{left:50%;top:26px;transform:translateX(-50%);white-space:nowrap;font-weight:700;pointer-events:none}
+#note{left:50%;top:48px;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
 #x,#hit{left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;font-size:20px}#hit{color:#f33;font-size:34px;opacity:0}
-button{font:600 13px system-ui;color:#fff;background:#0008;border:1px solid #fff5;border-radius:10px;padding:9px 11px;touch-action:none}
-#cats{left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:5px}#cats button{padding:8px 7px;font-size:12px}
-#side{right:8px;top:52px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#fire{position:fixed;right:22px;bottom:70px;width:78px;height:78px;border-radius:50%;background:#c2262699}
-#wheel{left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(340px,92vw);z-index:2}#wheel[hidden]{display:none}
-</style></head><body><canvas id="c"></canvas><div id="vig" class="o"></div><div id="info" class="o"></div><div id="wep" class="o"></div><div id="note" class="o" style="left:50%;top:50px;transform:translateX(-50%);white-space:nowrap;pointer-events:none"></div><div id="x" class="o">+</div><div id="hit" class="o">✕</div>
-<div id="side" class="o"><button data-a="mode">Режим</button><button data-a="map">Карта</button><button data-a="reload">Заряд</button><button data-a="alt">Альт</button><button data-a="jump">Прыжок / Ручник</button><button data-a="gore">Кровь</button><button data-a="use">Сесть/Выйти</button><button data-a="lock">Замок</button></div>
-<button id="fire">ОГОНЬ</button><div id="cats" class="o"><button data-c="0">RCV4</button><button data-c="1">Холод.</button><button data-c="2">Малое</button><button data-c="3">Большое</button><button data-c="4">Спец</button></div>
-<div id="wheel" class="o" hidden></div>
+button{position:fixed;width:50px;height:50px;padding:11px;color:#fff;background:#12161ccc;border:2px solid #ff7a1a88;border-radius:14px;touch-action:none}
+button:active{background:#ff7a1a}button svg{width:100%;height:100%}
+#fire{right:26px;bottom:74px;width:84px;height:84px;padding:20px;border-radius:50%;background:#ff5a1acc;border-color:#ffd0a0}
+.dock{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:4px}
+.slot{width:66px;height:46px;background:#12161ccc;border-bottom:3px solid #0000;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px 2px}
+.slot.on{border-color:#ff7a1a;background:#2a1d14ee;color:#ffb070}.slot svg{width:56px;height:28px}.slot span{font-size:9px;white-space:nowrap;overflow:hidden;max-width:62px}
+.sheet{position:fixed;inset:6% 6%;background:#0e1116f2;border:1px solid #ff7a1a66;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;z-index:3}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{padding:7px 12px;border-radius:8px;background:#fff1;font-weight:700}.tab.on{background:#ff7a1a;color:#111}.tab.x{margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;overflow:auto;touch-action:pan-y}
+.card{height:74px;border-radius:10px;background:#fff1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;text-align:center}.card.on{outline:2px solid #ff7a1a}.card svg{width:90px;height:38px}
+.menu{position:fixed;inset:0;z-index:5;background:linear-gradient(90deg,#090b0ff5 0,#090b0fd0 340px,#090b0f30 100%);overflow:auto;touch-action:pan-y}
+.panel{width:260px;padding:14px 0 14px 8vw;display:flex;flex-direction:column;gap:7px}
+h1{margin:0;font:900 56px/1 system-ui;letter-spacing:6px;font-style:italic}h1 em{color:#ff7a1a}.panel p{margin:0 0 6px;font-size:11px;letter-spacing:3px;color:#aab}
+.mb{padding:10px 16px;background:#fff1;border-left:4px solid #ff7a1a;font-weight:700;border-radius:0 8px 8px 0}.mb.go{background:#ff7a1a;color:#111}.help{font-size:12px;line-height:1.6;color:#ccd}
+.stick{position:fixed;width:100px;height:100px;margin:-50px;border-radius:50%;border:2px solid #fff5;pointer-events:none}.stick i{position:absolute;left:28px;top:28px;width:44px;height:44px;border-radius:50%;background:#ff7a1acc}
+</style></head><body><canvas id="c"></canvas><div id="vig" class="o"></div><div id="info" class="o"></div><div id="wep" class="o"></div><div id="note" class="o"></div><div id="x" class="o">+</div><div id="hit" class="o">✕</div>
+<button data-a="menu" data-i="menu" style="left:8px;top:8px;width:42px;height:42px;padding:8px" title="Меню"></button>
+<button data-a="use" data-i="use" style="right:8px;top:8px" title="Сесть/Выйти"></button><button data-a="lock" data-i="lock" style="right:66px;top:8px" title="Замок"></button>
+<button data-a="alt" data-i="alt" style="right:122px;bottom:108px" title="Альт"></button><button data-a="reload" data-i="reload" style="right:110px;bottom:52px" title="Заряд"></button>
+<button data-a="jump" data-i="jump" style="right:30px;bottom:170px" title="Прыжок / ручник"></button>
+<button id="fire" data-i="fire" title="Огонь"></button>
 <!--SCRIPTS--></body></html>
