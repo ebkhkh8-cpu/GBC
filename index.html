@@ -578,7 +578,8 @@ Object.assign(GoreDoll.prototype,{
   return false},
  useGun(dt,G,dist,face){const g=this.gun,w=gunData(g.id),eye=V.add(G.cam.pos,[0,-.25,0]);this.stT+=dt;this.fear=Math.max(this.fear,5);face();
   if(this.st==='inspect'){this.job='inspect';if(this.stT>1.6){
-     if(g.ammo>0){g.ammo=0;const m=this.pts[6].p;FX.tracer(m,V.add(m,[(Math.random()-.5)*3,14,(Math.random()-.5)*3]));sfx(.25,.9,1800);FX.puff(m,[0,1,0],[.7,.7,.7],.5,.15);this.st='shocked';this.stT=0}
+     if(g.ammo>0){g.ammo=0; // случайный выстрел в кисть, пока возится с заклинившим стволом
+       const q=[...this.pts[4].p];FX.tracer(this.pts[6].p,q);sfx(.25,.9,1800);FX.puff(q,[0,1,0],[.7,.7,.7],.5,.12);this.damage(4,16,q,[-.3,-.3,.3],1.5,22);this.st='shocked';this.stT=0}
      else{this.st='throw';this.stT=0}}return true}
   if(this.st==='shocked'){this.job='inspect';if(this.stT>.6){this.st='throw';this.stT=0}return true}
   if(this.st==='throw'){this.job='throw';if(this.stT>.35){this.dropGun(G,[Math.sin(this.yaw+2)*4,3,Math.cos(this.yaw+2)*4]);this.noGun=true;this.fear=25;this.fs='flee';this.ft=0;this.brave=false}return true}
@@ -604,7 +605,7 @@ Object.assign(GoreDoll.prototype,{
   if(j==='pick'){if(i<3)y-=[.75,.6,.35][i];if(i<2)z+=.35;if(i===6){x=.1;y=.15;z=.45}if(i===7||i===9){y=.4;z=.28}}
   if(j==='inspect'){if(i===6){x=.08;y=1.3;z=.36}if(i===4){x=-.08;y=1.28;z=.34}if(i===0){z+=.1;y-=.06}}
   if(j==='throw'){if(i===6){x=.45;y=1.7;z=.2}}
-  if(this.clutching){const w=this.woundLocal();if(w){if((i===4&&!this.gun)||(i===6&&!this.gun&&this.hp<60)){x=w[0]+(i===4?-.03:.03);y=w[1];z=w[2]}if((i===3&&!this.gun)||(i===5&&!this.gun&&this.hp<60)){x=i===3?-.32:.32;y=w[1]-.14;z=.12}if(i<2){z+=.12;y-=.07}
+  if(this.clutching){const w=this.woundLocal();if(w&&(w[3]===3||w[3]===4)){if(i===4){x=-.06;y=1.13;z=.24}if(i===3){x=-.3;y=1.14;z=.06}if(i===6&&!this.gun){x=-.02;y=1.15;z=.27}if(i===5&&!this.gun){x=.3;y=1.14;z=.08}}else if(w){if((i===4&&!this.gun)||(i===6&&!this.gun&&this.hp<60)){x=w[0]+(i===4?-.03:.03);y=w[1];z=w[2]}if((i===3&&!this.gun)||(i===5&&!this.gun&&this.hp<60)){x=i===3?-.32:.32;y=w[1]-.14;z=.12}if(i<2){z+=.12;y-=.07}
      if(this.hp<40){if(i<7)y-=.42;if(i===7){y=.12;z=.3}if(i===9){y=.5;z=.32}}}}
   return[x,y,z]},
  bleedFx(dt,G){const calm=!this.job||this.job==='inspect';this.clutching=!this.dead&&this.wounds.some(w=>w.t>0)&&this.arms>10&&calm&&this.fs!=='handle';
