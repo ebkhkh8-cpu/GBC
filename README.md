@@ -23,7 +23,7 @@ Ragdoll-песочница в духе GoreBox / GB27. Чистый JavaScript +
 ПК: WASD, мышь, ЛКМ огонь, ПКМ альт/прицел, 1–5 категория (повторно — следующее оружие), колесо, Q режим RCV4, R, M карта, G кровь.
 
 ## APK
-Каждый пуш в `main` собирает APK (вкладка Actions), готовый файл лежит в Releases.
+Каждый пуш в `main` собирает APK: вкладка Actions → последний запуск «Build GBC Android APK» → артефакт GBC-Android-APK.
 
 ## Сборка
 После правок в `src/` или `config/`: `python3 tools/build.py`
