@@ -52,6 +52,7 @@ const M={k:[.07,.07,.08],g:[.23,.24,.27],s:[.62,.64,.68],w:[.5,.29,.13],t:[.66,.
 const b=(...a)=>['b',...a],c=(...a)=>['c',...a];
 const rifle=(body,wood)=>[b(0,.04,.1,.06,.09,.34,body),b(0,-.06,0,.045,.13,.06,M.k,.35),b(0,.03,-.17,.05,.09,.2,wood),b(0,.01,-.28,.055,.14,.04,M.k)];
 const GUNS={
+fists:{m:[]},
 g17:{m:[b(0,.04,.08,.05,.065,.23,M.k),b(0,.077,.08,.042,.012,.22,M.g),b(0,-.05,0,.048,.13,.065,M.g,.28),b(0,-.012,.08,.012,.012,.07,M.k),b(0,.092,.18,.01,.018,.012,M.y),c(0,.045,.19,.21,.013,M.k)],l:.21},
 deagle:{m:[b(0,.05,.11,.065,.09,.3,M.s),b(0,.103,.12,.03,.016,.28,M.g),b(0,-.06,0,.055,.15,.08,M.k,.28),b(0,-.015,.09,.014,.014,.08,M.g),c(0,.055,.26,.275,.02,M.k)],l:.27},
 revolver:{m:[c(0,.045,.03,.13,.048,M.s),c(0,.065,.12,.34,.019,M.s),b(0,.033,.23,.022,.025,.22,M.g),b(0,.06,.02,.035,.06,.12,M.g),b(0,-.05,-.02,.048,.14,.065,M.w,.4),b(0,.098,-.04,.014,.04,.02,M.k)],l:.34},
@@ -90,11 +91,13 @@ function drawViewmodel(G){
  const box=(x,y,z,W2,H,D,col,tilt=0)=>{const q=[];for(let i=0;i<8;i++){const dy=((i&2)?H:-H)/2,dz=((i&4)?D:-D)/2;q.push(P(x+((i&1)?W2:-W2)/2,y+dy*Math.cos(tilt)+dz*Math.sin(tilt),z+dz*Math.cos(tilt)-dy*Math.sin(tilt)))}R.hexa(q,col)};
  const skin=[.87,.65,.5],sleeve=[.13,.16,.22];
  // рука: предплечье из-за края экрана, ладонь и пальцы вокруг рукояти
- const hand=(x,y,z,s)=>{const wrist=P(x+s*.055,y-.01,z-.04),elbow=cam(s*.42+ox*.2,-.55,.18),mid=V.add(elbow,V.mul(V.sub(wrist,elbow),.72));
+ const hand=(x,y,z,s)=>{const wrist=P(x+s*.055,y-.01,z-.04),elbow=cam(s*.42+(w?.id==='fists'?0:ox*.2),-.55,.18),mid=V.add(elbow,V.mul(V.sub(wrist,elbow),.72));
   R.limb(elbow,mid,r,.13,.13,sleeve,.1,.1);R.limb(V.add(mid,V.mul(V.sub(wrist,elbow),-.03)),mid,r,.11,.11,[.2,.24,.33]);R.limb(mid,wrist,r,.085,.08,skin,.065,.055);
   box(x+s*.042,y,z-.008,.034,.092,.085,skin);
   for(let i=0;i<4;i++){const fy=y+.033-i*.023;box(x+s*.012,fy,z+.042,.072,.019,.024,skin);box(x-s*.033,fy,z+.022,.022,.019,.038,skin)}
   box(x-s*.028,y+.05,z-.012,.026,.028,.075,skin)};
+ if(w?.id==='fists'){if(sw>.9&&!G.punched)G.side=!G.side;G.punched=sw>.9;
+  for(const s of[1,-1]){const a=(s>0)===!G.side?sw:0;ox=s*(.19-a*.14);oy=-.17+a*.09+Math.sin(G.bob+s)*.006;oz=.43+a*.3;pitch=0;yw=-s*.12;hand(0,0,0,s)}return}
  if(!w){ // RCV4
   const dk=[.12,.13,.17],col={grab:M.c,push:M.y,delete:M.r,freeze:[.5,.7,1]}[RCV4.id]||[.3,1,.4],pulse=V.mul(col,.8+Math.sin(G.bob*2)*.2);
   box(0,.03,.1,.13,.1,.22,dk);box(0,.088,.09,.1,.016,.19,M.g);box(0,-.06,-.01,.05,.12,.065,M.k,.3);

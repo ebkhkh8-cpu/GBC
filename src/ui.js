@@ -3,11 +3,13 @@
 const el=(cls,html,parent=ui)=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html||'';parent.appendChild(e);return e};
 const svg=(p,w='0 0 24 24')=>`<svg viewBox="${w}">${p}</svg>`;
 // силуэт оружия строится из его же 3D-модели (вид сбоку)
-function icon(id){const g=GUNS[id];if(!g)return svg('<path d="M3 9h11l4-4 3 3-4 4v4h-5v-3H8l-2 8H3l1-8H3z"/>');
+function icon(id,color){const g=GUNS[id];
+ if(id==='fists')return svg('<path d="M5 9h3V6h3v3h1V5h3v4h1V6h3v8l-3 6H8l-3-5z"/>');
+ if(!g)return svg('<path d="M3 9h11l4-4 3 3-4 4v4h-5v-3H8l-2 8H3l1-8H3z"/>');
  let x0=9,x1=-9,y0=9,y1=-9,s='';
  for(const m of g.m){let z,y,w,h,a=0;if(m[0]==='b'){[,,y,z,,h,w,,a=0]=m}else{y=m[2];w=m[4]-m[3];z=m[3]+w/2;h=m[5]*2}
   x0=Math.min(x0,z-w/2);x1=Math.max(x1,z+w/2);y0=Math.min(y0,-y-h/2);y1=Math.max(y1,-y+h/2);
-  s+=`<rect x="${z-w/2}" y="${-y-h/2}" width="${w}" height="${h}" transform="rotate(${-a*57.3} ${z} ${-y})"/>`}
+  const k=color&&(m[0]==='b'?m[7]:m[6]);s+=`<rect ${k?`fill="rgb(${k.map(v=>Math.min(255,v*300)|0)})"`:''} x="${z-w/2}" y="${-y-h/2}" width="${w}" height="${h}" transform="rotate(${-a*57.3} ${z} ${-y})"/>`}
  return svg(s,`${x0-.03} ${y0-.03} ${x1-x0+.06} ${y1-y0+.06}`)}
 const list=c=>c?WEAPONS[ARSENAL.cats[c]]:null;
 // док из пяти слотов
@@ -19,7 +21,7 @@ const ars=el('sheet'),tabs=el('tabs','',ars),grid=el('grid','',ars);ars.hidden=t
 function openArsenal(c){document.exitPointerLock?.();G.firing=false;ars.hidden=false;tabs.innerHTML='';grid.innerHTML='';
  ARSENAL.names.forEach((n,i)=>{const t=el('tab'+(i===c?' on':''),n,tabs);t.onclick=()=>openArsenal(i)});el('tab x','✕',tabs).onclick=()=>ars.hidden=true;
  const items=c?list(c).map((w,i)=>[w.name,w.id,i===ARSENAL.idx[c]]):RCV4.modes.map(([id,n],i)=>[n,null,i===RCV4.mode]);
- items.forEach(([name,id,on],i)=>{el('card'+(on?' on':''),(c?icon(id):'')+`<span>${name}</span>`,grid).onclick=()=>{ARSENAL.cat=c;if(c){ARSENAL.idx[c]=i;ARSENAL.rel=0;ARSENAL.cd=.2}else RCV4.set(i);ars.hidden=true}})}
+ items.forEach(([name,id,on],i)=>{el('card'+(on?' on':''),(c?icon(id,true):'')+`<span>${name}</span>`,grid).onclick=()=>{ARSENAL.cat=c;if(c){ARSENAL.idx[c]=i;ARSENAL.rel=0;ARSENAL.cd=.2}else RCV4.set(i);ars.hidden=true}})}
 // главное меню и пауза
 const menu=el('menu'),panel=el('panel','',menu);let started=false;G.paused=true;G.sens=1;
 const btn=(t,f,cls='')=>{el('mb '+cls,t,panel).onclick=f};

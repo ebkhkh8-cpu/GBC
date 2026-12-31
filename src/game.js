@@ -75,6 +75,7 @@ render(){const m=MAPS[this.map],sh=this.shake,c={pos:V.add(this.cam.pos,[(Math.r
  const w=ARSENAL.w,zoom=this.aim&&w?.zoom?w.zoom:1;
  R.begin(c,(1.2+this.kick*.12)*zoom,m.env);R.light(this.flashAt&&this.flash>1?this.flashAt:this.muzzle(),Math.max(0,this.flash));
  for(const b of m.boxes)R.box(...b);
+ scenery(m);
  for(const z of m.hazards)R.box(z.x,.02,z.z,z.w,.04,z.d,z.c);
  for(const d of this.dolls)d.draw();for(const o of this.props)o.draw();for(const v of this.vehicles)v.draw(false);for(const s of this.shots)R.box(...s.p,.18,.18,.18,[.25,.3,.15]);
  FX.draw();R.flush(false);
