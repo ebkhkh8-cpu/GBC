@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const G={cam:{pos:[0,1.65,8],yaw:0,pitch:0},vy:0,dolls:[],guns:[],hp:100,hurtT:0,props:[],vehicles:[],driving:null,shots:[],map:0,firing:false,sticky:false,shake:0,kick:0,flash:0,hitstop:0,swing:0,keys:{},move:[0,0],
-load(i){this.map=(i+MAPS.length)%MAPS.length;const m=MAPS[this.map];W.boxes=m.boxes;FX.clear();RCV4.held=null;this.shots=[];
+load(i){this.map=(i+MAPS.length)%MAPS.length;const m=MAPS[this.map];W.boxes=m.boxes;FX.clear();GODS.rings=[];GODS.meteors=[];GODS.beams=[];RCV4.held=null;this.shots=[];
  this.dolls=m.dolls.map(p=>new GoreDoll(p));this.props=[new Prop('crate',V.add(m.spawn,[-3,0,-6])),new Prop('barrel',V.add(m.spawn,[3,0,-7]))];
  this.cam={pos:V.add(m.spawn,[0,1.65,0]),yaw:0,pitch:-.1};this.vy=0;this.hp=100;this.guns=[newGun('g17',V.add(m.spawn,[2,.3,-4]),6)];this.driving=null;this.trans=null;
  const free=(x,z)=>V.add(m.spawn,[x,0,z]);this.vehicles=[new Vehicle('zhiga',free(-5,-3),2.6),new Vehicle('pit',free(4,-2),3.6)]},
@@ -58,7 +58,7 @@ player(dt){const k=this.keys,c=this.cam,m=MAPS[this.map];
  if(!free(c.pos[0],c.pos[2],y)){if(this.vy<0){let top=-99;for(const b of W.boxes)if(Math.abs(c.pos[0]-b[0])<b[3]/2+.3&&Math.abs(c.pos[2]-b[2])<b[5]/2+.3){const t=b[1]+b[4]/2;if(t<=c.pos[1]-1.65+.05&&t>top)top=t}y=top>-99?top:c.pos[1]-1.65;this.ground=true}else y=c.pos[1]-1.65;this.vy=0}
  c.pos[1]=y+1.65;if(y<-10)this.load(this.map)},
 step(dt){if(!this.ride(dt)){this.player(dt);ARSENAL.update(dt,this);RCV4.update(this)}this.jump=false;this.noteT-=dt;
- this.items(dt);
+ this.items(dt);godsStep(dt,this);
  for(const v of[...this.vehicles]){v.update(dt,this);this.bump(v,dt);if(v.pos[1]<-20)this.remove(v)}
  for(const d of this.dolls){d.update(dt,this);for(const z of MAPS[this.map].hazards){const p=d.pts[2].p;if(!d.frozen&&Math.abs(p[0]-z.x)<z.w/2&&Math.abs(p[2]-z.z)<z.d/2&&p[1]<1.2){d.hp-=z.dps*dt;if(d.dead)d.knock(999);if(Math.random()<dt*20)FX.puff(p,[0,1.5,0],z.c,.7,.18)}}}
  for(const o of this.props)o.update(dt);
@@ -83,7 +83,7 @@ render(){const m=MAPS[this.map],sh=this.shake,c={pos:V.add(this.cam.pos,[(Math.r
  for(const b of m.boxes)R.box(...b);
  scenery(m);decor(m);
  for(const z of m.hazards)R.box(z.x,.02,z.z,z.w,.04,z.d,z.c);
- for(const d of this.dolls)d.draw();for(const o of this.props)o.draw();for(const g of this.guns){if(g.holder){const d=g.holder,h=d.pts[6].p,fw=d.job==='aim'?V.norm(V.sub(this.cam.pos,V.add(h,[0,.3,0]))):V.norm(V.add(V.sub(h,d.pts[5].p),[Math.sin(d.yaw)*.3,0,Math.cos(d.yaw)*.3]));drawGun(g.id,V.add(h,V.mul(fw,.03)),fw,[0,1,0])}else drawGun(g.id,g.p,[Math.sin(g.a),0,Math.cos(g.a)],[Math.cos(g.a),0,-Math.sin(g.a)])}for(const v of this.vehicles)v.draw(false);for(const s of this.shots)R.box(...s.p,.18,.18,.18,[.25,.3,.15]);
+ for(const d of this.dolls)d.draw();godsDraw();for(const o of this.props)o.draw();for(const g of this.guns){if(g.holder){const d=g.holder,h=d.pts[6].p,fw=d.job==='aim'?V.norm(V.sub(this.cam.pos,V.add(h,[0,.3,0]))):V.norm(V.add(V.sub(h,d.pts[5].p),[Math.sin(d.yaw)*.3,0,Math.cos(d.yaw)*.3]));drawGun(g.id,V.add(h,V.mul(fw,.03)),fw,[0,1,0])}else drawGun(g.id,g.p,[Math.sin(g.a),0,Math.cos(g.a)],[Math.cos(g.a),0,-Math.sin(g.a)])}for(const v of this.vehicles)v.draw(false);for(const s of this.shots)R.box(...s.p,.18,.18,.18,[.25,.3,.15]);
  FX.draw();R.flush(false);
  // тени-пятна, затем прозрачное
  for(const o of[...this.dolls,...this.props]){const p=o.center?o.center():o.pts[2].p,h=rayWorld(p,[0,-1,0],8);if(!h)continue;const y=p[1]-h.t+.012,r=o.type==='car'?1.7:.55,a=[0,0,0,.35*(1-h.t/8)];
@@ -94,7 +94,7 @@ render(){const m=MAPS[this.map],sh=this.shake,c={pos:V.add(this.cam.pos,[(Math.r
   R.bloom();},
 viewmodel(){drawViewmodel(this)},
 hud(){const a=ARSENAL,w=a.w,al=this.dolls.filter(d=>!d.dead).length;
- $('info').textContent=`HP ${Math.ceil(this.hp)} · ${MAPS[this.map].name} · живых ${al}/${this.dolls.length} · кровь ${FX.gore} · ${this.fps|0} FPS`;
+ $('info').textContent=this.dolls.filter(d=>d.type?.god).map(d=>`${d.type.name}: ${Math.max(0,d.hp/d.type.hp*100|0)}% · `).join('')+`HP ${Math.ceil(this.hp)} · ${MAPS[this.map].name} · живых ${al}/${this.dolls.length} · кровь ${FX.gore} · ${this.fps|0} FPS`;
  $('wep').textContent=w?`${a.names[a.cat]}: ${w.name}${w.mag?'  '+(a.rel?'перезарядка…':a.rounds()+'/'+w.mag):''}`:`RCV4 ▸ ${RCV4.id==='doll'?'NPC: '+NPCS.find(n=>n.id===RCV4.npc).name:RCV4.modes[RCV4.mode][1]}`;
  const v=this.driving||this.nearCar();if(this.driving)$('wep').textContent=`${v.s.name} · ${v.speed*3.6|0} км/ч · ${Math.max(0,v.hp/v.s.hp*100|0)}%`;
  $('note').textContent=this.noteT>0?this.note:v&&!this.driving?`${v.s.name}${v.locked?' · заперто':''}`:''},

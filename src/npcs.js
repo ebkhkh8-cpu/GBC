@@ -5,8 +5,8 @@ const NPCS=[
 {id:'soldier',name:'Солдат',armor:{torso:90,head:45},look:{shirt:[.14,.2,.07],pants:[.1,.15,.06],style:0,long:true,jacket:false},brave:true,holster:'ak',ammo:30},
 {id:'prisoner',name:'Заключённый',look:{shirt:[.85,.28,.02],pants:[.85,.28,.02],style:0,long:false,jacket:false,beard:true},brave:true},
 {id:'santa',name:'Санта',look:{skin:[.86,.62,.48],shirt:[.6,.02,.03],pants:[.55,.02,.03],hair:[.92,.92,.92],style:2,long:true,jacket:false,beard:true,build:1.25}},
-{id:'sin',name:'Божество греха',look:{skin:[.22,.02,.02],shirt:[.04,.01,.02],pants:[.03,.01,.02],hair:[.02,.01,.01],eye:[1.8,.9,0],style:0,long:false,jacket:false,beard:true,build:1.2},brave:true,hp:450},
-{id:'good',name:'Божество добра',look:{skin:[.9,.72,.55],shirt:[.95,.93,.85],pants:[.92,.9,.8],hair:[.95,.75,.25],eye:[.3,1.2,1.8],style:2,long:true,jacket:false,beard:false},hp:450,heals:true},
+{id:'sin',name:'Божество греха',look:{skin:[.22,.02,.02],shirt:[.04,.01,.02],pants:[.03,.01,.02],hair:[.02,.01,.01],eye:[1.8,.9,0],style:0,long:false,jacket:false,beard:true,build:1.2},hp:3000,god:'sin'},
+{id:'good',name:'Божество добра',look:{skin:[.9,.72,.55],shirt:[.95,.93,.85],pants:[.92,.9,.8],hair:[.95,.75,.25],eye:[.3,1.2,1.8],style:2,long:true,jacket:false,beard:false},hp:3000,god:'good',heals:true},
 {id:'cyborg',name:'Киборг',look:{shirt:[.13,.14,.17],pants:[.08,.09,.11],style:4,hair:[.1,.8,.9],long:false,jacket:true},implants:['steelarm','cybereye','cyberheart'],brave:true,hp:160},
 {id:'doctor',name:'Врач',look:{shirt:[.85,.88,.9],pants:[.25,.4,.5],style:1,long:true,jacket:true},heals:true},
 {id:'fire',name:'Пожарный',look:{shirt:[.45,.3,.02],pants:[.2,.14,.02],style:0,long:true,jacket:false},armor:{torso:30,head:35},brave:true},
@@ -21,8 +21,8 @@ function spawnNPC(id,pos){const t=NPCS.find(n=>n.id===id)||NPCS[0],d=new GoreDol
 // вызывается каждый шаг для живой куклы
 function npcThink(d,dt,G){const t=d.type;if(!t||d.dead||d.frozen||d.car)return;
  if(t.holster&&d.provoked&&d.fear>0&&!d.gun&&!d.noGun&&d.down<=0){const g=newGun(t.holster,d.pts[6].p,t.ammo);g.holder=d;d.gun=g;G.guns.push(g);d.st='aim';d.stT=0;d.clicks=0}
- if(t.heals){for(const o of G.dolls)if(o!==d&&!o.dead&&V.len(V.sub(o.root,d.root))<6){o.hp=Math.min(o.type?.hp||100,o.hp+dt*12);o.bleed=0;for(const w of o.wounds)w.t=0}
-  if(V.len(V.sub(G.cam.pos,d.root))<6)G.hp=Math.min(100,G.hp+dt*20);d.hp=Math.min(t.hp,d.hp+dt*10);if(Math.random()<dt*5)FX.puff([d.root[0]+Math.random()-.5,d.root[1]+.4+Math.random(),d.root[2]+Math.random()-.5],[0,.7,0],[1.6,1.4,.4],1,.035)}}
+ if(t.heals){for(const o of G.dolls)if(o!==d&&!o.dead&&!o.type?.god&&V.len(V.sub(o.root,d.root))<6){o.hp=Math.min(o.type?.hp||100,o.hp+dt*12);o.bleed=0;for(const w of o.wounds)w.t=0}
+  if(!d.provoked&&V.len(V.sub(G.cam.pos,d.root))<6)G.hp=Math.min(100,G.hp+dt*20);d.hp=Math.min(t.hp,d.hp+dt*10);if(Math.random()<dt*5)FX.puff([d.root[0]+Math.random()-.5,d.root[1]+.4+Math.random(),d.root[2]+Math.random()-.5],[0,.7,0],[1.6,1.4,.4],1,.035)}}
 // шапки, рога, нимб и прочее
 function npcExtras(L,{at,on,p,hr,hu,hf,r,tint,near}){const k=L.kind,t=(x,y0,y1,z,w,c,w1=w)=>R.tube(at(x,y0,z),at(x,y1,z),hr,w,w,c,w1,w1);
  if(k==='fire'){t(0,.08,.14,0,.31,tint([.7,.05,.02]));t(0,.14,.2,0,.28,tint([.7,.05,.02]),.12);for(const y of[-.1,-.22])R.tube(on(p[1],0,y),on(p[1],0,y+.025),r,.36,.215,[1.5,1.4,.3])}
