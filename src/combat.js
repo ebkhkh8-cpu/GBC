@@ -24,7 +24,7 @@ Object.assign(GoreDoll.prototype,{
   if(this.provoked&&this.fear>0&&this.brave&&this.arms>35&&this.legs>30&&this.hp>35&&dist<16&&!G.driving&&Math.abs(to[1]-1.65)<1.2){
    face();this.job='fight';this.yaw=Math.atan2(to[0],to[2]);
    if(dist>1.15)this.go([G.cam.pos[0],this.root[1],G.cam.pos[2]],2.6,dt);
-   else{this.hitT=(this.hitT||0)+dt;this.job='punch';if(this.hitT>.75){this.hitT=0;this.side=!this.side;G.hurt(8);sfx(.09,.6,500)}}
+   else{this.hitT=(this.hitT||0)+dt;this.job='punch';if(this.hitT>.75){this.hitT=0;this.side=!this.side;this.hits=(this.hits||0)+1;G.hurt(this.hits%4===3?13:8);sfx(.09,.6,500)}}
    return true}
   return false},
  useGun(dt,G,dist,face){const g=this.gun,w=gunData(g.id),eye=V.add(G.cam.pos,[0,-.25,0]);this.stT+=dt;this.fear=Math.max(this.fear,5);face();
@@ -50,8 +50,13 @@ Object.assign(GoreDoll.prototype,{
  poseHook(i,x,y,z){const j=this.job,t=this.phase;
   if(this.crawling){const k=Math.sin(t),P=[[0,.42,.62],[0,.27,.32],[0,.17,-.12],[-.32,.12,.4],[-.24,.07,.68+k*.2],[.32,.12,.4],[.24,.07,.68-k*.2],[-.13,.1,-.56],[-.16,.08,-1],[.13,.1,-.56],[.16,.08,-1]];return P[i]}
   if(this.legs<45&&this.walk){const dip=Math.max(0,Math.sin(t))*.13;if(i<7){y-=dip;x+=dip*.5}if(i===9||i===10){z*=.25;y=i===10?.09:y}}
+  if(j==='aim'&&this.gun){const id=this.gun.id,big=WEAPONS.big.some(q=>q.id===id);
+    if(id==='rpg'||id==='gl'){if(i===6){x=.22;y=1.42;z=.22}if(i===5){x=.38;y=1.22;z=.08}if(i===4){x=.08;y=1.38;z=.48}if(i===3){x=-.2;y=1.25;z=.24}if(i===0){x-=.06}return[x,y,z]}
+    if(big){if(i===6){x=.15;y=1.27;z=.2}if(i===5){x=.34;y=1.24;z=-.06}if(i===4){x=.02;y=1.36;z=.52}if(i===3){x=-.24;y=1.2;z=.26}if(i===0){x+=.05;z+=.05}if(i===8)z+=.16;if(i===10)z-=.14;return[x,y,z]}}
   if(j==='aim'){if(i===6){x=.1;y=1.4;z=.55}if(i===5){x=.24;y=1.32;z=.28}if(i===4){x=0;y=1.36;z=.48}if(i===3){x=-.24;y=1.25;z=.24}}
-  if(j==='fight'||j==='punch'){const a=j==='punch'?Math.max(0,1-Math.abs((this.hitT||0)-.62)*7):0,me=i===(this.side?4:6);
+  if(j==='fight'||j==='punch'){const a=j==='punch'?Math.max(0,1-Math.abs((this.hitT||0)-.62)*7):0,me=i===(this.side?4:6),style=(this.hits||0)%4;
+   if(style===3){if(i===10){y=.1+a*.85;z=a*.75}if(i===9){y=.55+a*.3;z=a*.4}if(i===4||i===6){x=i===4?-.22:.22;y=1.35;z=.22}return[x,y,z]}
+   if(style===2&&me){x=(i===4?-1:1)*(.4-a*.4);y=1.45;z=.2+a*.45;return[x,y,z]}
    if(i===4||i===6){x=i===4?-.14:.14;y=1.45;z=.28+(me?a*.5:0)}if(i===3||i===5){x=i===3?-.28:.28;y=1.22;z=.1}}
   if(j==='pick'){if(i<3)y-=[.75,.6,.35][i];if(i<2)z+=.35;if(i===6){x=.1;y=.15;z=.45}if(i===7||i===9){y=.4;z=.28}}
   if(j==='inspect'){if(i===6){x=.08;y=1.3;z=.36}if(i===4){x=-.08;y=1.28;z=.34}if(i===0){z+=.1;y-=.06}}

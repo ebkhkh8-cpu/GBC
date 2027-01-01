@@ -122,16 +122,39 @@ function drawViewmodel(G){
  const box=(x,y,z,W2,H,D,col,tilt=0)=>{const q=[];for(let i=0;i<8;i++){const dy=((i&2)?H:-H)/2,dz=((i&4)?D:-D)/2;q.push(P(x+((i&1)?W2:-W2)/2,y+dy*Math.cos(tilt)+dz*Math.sin(tilt),z+dz*Math.cos(tilt)-dy*Math.sin(tilt)))}Math.min(W2,H)>.017?R.cham(q,col):R.hexa(q,col)};
  const skin=[.68,.45,.32],sleeve=[.07,.09,.14],nail=[.78,.55,.48];
  // рука: предплечье из-за края экрана, ладонь и пальцы вокруг рукояти
- const hand=(x,y,z,s)=>{const wrist=P(x+s*.055,y-.01,z-.04),elbow=cam(s*.42+(w?.id==='fists'?0:ox*.2),-.55,.18),mid=V.add(elbow,V.mul(V.sub(wrist,elbow),.72));
-  R.tube(elbow,mid,r,.13,.13,sleeve,.098,.098);R.tube(V.add(mid,V.mul(V.sub(wrist,elbow),-.03)),mid,r,.108,.108,[.12,.15,.22]);R.tube(mid,wrist,r,.086,.082,skin,.062,.05);
-  const seg=(a,b,w0,w1,c=skin)=>R.tube(P(...a),P(...b),r,w0,w0,c,w1,w1);
-  R.tube(wrist,P(x+s*.036,y+.008,z+.012),V.sub(P(x,y+1,z),P(x,y,z)),.062,.048,skin,.096,.04);
-  for(let i=0;i<4;i++){const fy=y+.036-i*.023,t=i===3?.019:.022;
-   seg([x+s*.046,fy,z+.012],[x+s*.028,fy,z+.052],t+.004,t+.001);seg([x+s*.028,fy,z+.052],[x-s*.022,fy,z+.049],t+.001,t);seg([x-s*.022,fy,z+.049],[x-s*.038,fy,z+.018],t,t*.82);
-   if(i===0)box(x-s*.043,fy+.006,z+.022,.006,.012,.016,nail)}
-  seg([x+s*.03,y+.03,z-.026],[x-s*.008,y+.055,z-.004],.038,.028);seg([x-s*.008,y+.055,z-.004],[x-s*.028,y+.056,z+.04],.028,.02);box(x-s*.028,y+.069,z+.032,.013,.005,.018,nail)};
- if(w?.id==='fists'){if(sw>.9&&!G.punched)G.side=!G.side;G.punched=sw>.9;
-  for(const s of[1,-1]){const a=(s>0)===!G.side?sw:0;ox=s*(.19-a*.14);oy=-.17+a*.09+Math.sin(G.bob+s)*.006;oz=.43+a*.3;pitch=0;yw=-s*.12;hand(0,0,0,s)}return}
+ const hand=(x,y,z,s)=>{const wrist=P(x+s*.05,y-.008,z-.04),elbow=cam(s*.42+(w?.id==='fists'?0:ox*.2),-.55,.18),along=t=>V.add(elbow,V.mul(V.sub(wrist,elbow),t));
+  const shade=V.mul(skin,.9),cuff=[.13,.16,.23];
+  // рукав с манжетой, предплечье с мышцей, сужается к запястью
+  R.tube(elbow,along(.55),r,.15,.15,sleeve,.118,.118);R.tube(along(.54),along(.6),r,.128,.128,cuff,.128,.128);
+  R.tube(along(.6),along(.76),r,.088,.082,skin,.092,.08);R.tube(along(.76),wrist,r,.092,.08,skin,.056,.044);
+  if(s<0){R.tube(along(.9),along(.945),r,.072,.06,[.05,.05,.06],.07,.056);R.tube(along(.905),along(.94),r,.04,.066,[.7,.72,.76])}
+  const seg=(a,b,w0,w1,c=skin)=>R.tube(P(...a),P(...b),r,w0,w0,c,w1,w1),ball=(q,t,c=skin)=>R.tube(P(q[0],q[1]-t/2,q[2]),P(q[0],q[1]+t/2,q[2]),r,t,t,c);
+  // ладонь: основание, подушечка большого пальца, тыльная сторона
+  R.tube(wrist,P(x+s*.04,y+.004,z-.004),V.sub(P(x,y+1,z),P(x,y,z)),.056,.044,skin,.096,.045);
+  R.tube(P(x+s*.04,y+.004,z-.004),P(x+s*.038,y+.006,z+.022),V.sub(P(x,y+1,z),P(x,y,z)),.096,.045,skin,.09,.034);
+  seg([x+s*.028,y+.012,z-.034],[x+s*.012,y+.044,z-.002],.04,.032,shade);
+  for(let i=0;i<4;i++){const fy=y+.037-i*.0235,t=[.021,.022,.021,.018][i],
+    k=[x+s*.044,fy,z+.018],m=[x+s*.022,fy,z+.054],d=[x-s*.022,fy-.002,z+.05],e=[x-s*.036,fy-.004,z+.024];
+   ball(k,t+.006,shade);seg(k,m,t+.003,t);ball(m,t+.001);seg(m,d,t,t-.002);seg(d,e,t-.002,t*.76);
+   if(i===0)box(x-s*.041,fy+.005,z+.028,.005,.012,.014,nail)}
+  seg([x+s*.028,y+.032,z-.022],[x+s*.002,y+.056,z-.006],.034,.027);ball([x+s*.002,y+.056,z-.006],.028,shade);seg([x+s*.002,y+.056,z-.006],[x-s*.024,y+.057,z+.036],.026,.018);box(x-s*.024,y+.0675,z+.028,.012,.004,.016,nail)};
+
+ const mv=G.atk||'jabR',tm=1-sw,env=sw>0?Math.sin(Math.min(1,tm*1.15)*3.14159):0,wind=sw>0?Math.sin(Math.min(1,tm*3)*3.14159):0;
+ if(w?.id==='fists'){for(const s of[1,-1]){const act=sw>0&&(mv==='counter'||mv==='upper'&&s>0||(mv.endsWith('R')?s>0:s<0));
+    ox=s*.19;oy=-.17+Math.sin(G.bob+s)*.006;oz=.43;pitch=0;yw=-s*.12;
+    if(act&&mv.startsWith('jab')){ox-=s*env*.16;oy+=env*.1;oz+=env*.34}
+    if(act&&mv.startsWith('hook')){ox=s*(.19+wind*.16-env*.36);oy+=env*.11;oz+=env*.2;yw=-s*(.12+env*1.1)}
+    if(act&&mv==='upper'){ox-=s*env*.13;oy+=-wind*.16+env*.25;oz+=env*.2;pitch=env*.9}
+    if(mv==='counter'&&sw>0){const up=tm<.45?tm/.45:0,down=tm<.45?0:(tm-.45)/.55;ox=s*(.19-.13*Math.min(1,tm*3));oy=-.17+up*.3+(down?.3-down*3:0)*(down<.25?1:0)+(down>=.25?-.45+(down-.25)*.37:0);oz=.43+down*.22;pitch=up*.9-down*.7}
+    hand(0,0,0,s)}return}
+ if(melee&&!fist&&sw>0){if(mv==='slashL'){ox=.24-env*.5+wind*.08;yw=-.1-env*1.3;pitch=.7-tm*1.2;oz+=env*.1}
+   else if(mv==='slashR'){ox=.24-(1-tm)*.36+env*.06;yw=-.9+tm*1.5;pitch=.5-env*.5;oz+=env*.12}
+   else if(mv==='over'){ox=.18;yw=-.1;pitch=tm<.35?.9+tm*2:1.6-(tm-.35)*4.2;oy=-.22+wind*.14-env*.04;oz+=env*.14}
+   else{yw=-.1+tm*6.283;ox=.24-env*.2;pitch=.35+env*.5;oy=-.2+env*.08;oz+=env*.16}}
+ if(w&&!melee&&!w.kind){const pistol=ARSENAL.cat===2&&w.id!=='uzi';if(pistol){ox=.11;oy=-.19;oz=.52}if(w.id==='rpg'){ox=.23;oy=-.1;oz=.42}if(w.id==='lmg'||w.id==='gl'||w.id==='autoshot'){ox=.18;oy=-.26;yw=-.05}}
+ // доставание, дыхание, бег, перезарядка
+ const run=G.keys.ShiftLeft||Math.hypot(...G.move)>.97,idle=Math.sin(performance.now()*.0018);G.run=(G.run||0)+((run&&w&&!melee&&!G.firing?1:0)-(G.run||0))*.15;
+ oy+=idle*.0035-(G.equip||0)*.3-G.run*.06;pitch+=idle*.006-(G.equip||0)*1.1-G.run*.35;yw-=G.run*.5;ox-=G.run*.05;if(rl){yw-=rl*.25;ox-=rl*.06}
  if(!w){ // RCV4
   yw=-.32;ox=.21;oy=-.2;pitch+=.06;
   const dk=[.12,.13,.17],col={grab:M.c,push:M.y,delete:M.r,freeze:[.5,.7,1]}[RCV4.id]||[.3,1,.4],pulse=V.mul(col,.8+Math.sin(G.bob*2)*.2);
@@ -153,7 +176,7 @@ function drawViewmodel(G){
  for(const m of g.m)m[0]==='b'?box(...m.slice(1)):c3(...m.slice(1));
  if(fist){hand(0,0,0,1);return}
  hand(0,melee||w.id==='pepper'?0:-.055,0,1);
- if(!melee&&w.kind!=='spray'&&w.kind!=='taser'){ARSENAL.cat===3?hand(0,w.id==='rpg'||w.id==='gl'?-.04:-.01,w.id==='bullpup'?.1:.3,-1):hand(-.015,-.075,-.005,-1)}
+ if(!melee&&w.kind!=='spray'&&w.kind!=='taser'){if(rl){const q=Math.sin(Math.min(1,ARSENAL.rel/w.reload)*18.85),y=-.1-Math.max(0,q)*.2*rl,z=ARSENAL.cat===3?.17:.0;box(0,y+.03,z,.038,.11,.055,M.k,.2);hand(-.005,y,z,-1)}else{ARSENAL.cat===3?hand(0,w.id==='rpg'||w.id==='gl'?-.04:-.01,w.id==='bullpup'?.1:.3,-1):hand(-.015,-.075,-.005,-1)}}
  if(G.flash>.45&&g.l&&!w.silenced&&!w.kind){const y=w.id==='rpg'?.06:.05;for(const[a,s]of[[.14,.025],[.07,.06]])R.limb(P(0,y,g.l),P(0,y,g.l+a),r,s,s,[1.6,1.1,.3],.008,.008)}}
 
 // ── Детализация оружия ─────────────────────────────────────────────

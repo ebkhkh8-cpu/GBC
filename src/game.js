@@ -99,5 +99,6 @@ hud(){const a=ARSENAL,w=a.w,al=this.dolls.filter(d=>!d.dead).length;
  $('note').textContent=this.noteT>0?this.note:v&&!this.driving?`${v.s.name}${v.locked?' · заперто':''}`:''},
 frame(t){const real=Math.min(.1,(t-(this.last||t))/1000);this.last=t;this.fps=(this.fps||60)*.95+(real?1/real:60)*.05;
  if(this.paused){}else if(this.hitstop>0)this.hitstop-=real;else{this.acc=Math.min((this.acc||0)+real,.05);while(this.acc>=1/60){this.step(1/60);this.acc-=1/60}}
- this.shake=Math.max(0,this.shake-real*1.5);this.kick*=Math.pow(.002,real);this.flash=Math.max(0,this.flash-real*12);this.swing=Math.max(0,this.swing-real*5);
+ this.shake=Math.max(0,this.shake-real*1.5);this.kick*=Math.pow(.002,real);this.flash=Math.max(0,this.flash-real*12);this.swing=Math.max(0,this.swing-real*(this.swingRate||5));this.equip=Math.max(0,(this.equip||0)-real*3.5);
+ const held=ARSENAL.cat+':'+ARSENAL.idx[ARSENAL.cat];if(held!==this.held_){this.held_=held;this.equip=1;this.swing=0}
  this.render();this.hud();requestAnimationFrame(t=>this.frame(t))}};

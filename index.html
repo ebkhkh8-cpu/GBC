@@ -340,16 +340,39 @@ function drawViewmodel(G){
  const box=(x,y,z,W2,H,D,col,tilt=0)=>{const q=[];for(let i=0;i<8;i++){const dy=((i&2)?H:-H)/2,dz=((i&4)?D:-D)/2;q.push(P(x+((i&1)?W2:-W2)/2,y+dy*Math.cos(tilt)+dz*Math.sin(tilt),z+dz*Math.cos(tilt)-dy*Math.sin(tilt)))}Math.min(W2,H)>.017?R.cham(q,col):R.hexa(q,col)};
  const skin=[.68,.45,.32],sleeve=[.07,.09,.14],nail=[.78,.55,.48];
  // рука: предплечье из-за края экрана, ладонь и пальцы вокруг рукояти
- const hand=(x,y,z,s)=>{const wrist=P(x+s*.055,y-.01,z-.04),elbow=cam(s*.42+(w?.id==='fists'?0:ox*.2),-.55,.18),mid=V.add(elbow,V.mul(V.sub(wrist,elbow),.72));
-  R.tube(elbow,mid,r,.13,.13,sleeve,.098,.098);R.tube(V.add(mid,V.mul(V.sub(wrist,elbow),-.03)),mid,r,.108,.108,[.12,.15,.22]);R.tube(mid,wrist,r,.086,.082,skin,.062,.05);
-  const seg=(a,b,w0,w1,c=skin)=>R.tube(P(...a),P(...b),r,w0,w0,c,w1,w1);
-  R.tube(wrist,P(x+s*.036,y+.008,z+.012),V.sub(P(x,y+1,z),P(x,y,z)),.062,.048,skin,.096,.04);
-  for(let i=0;i<4;i++){const fy=y+.036-i*.023,t=i===3?.019:.022;
-   seg([x+s*.046,fy,z+.012],[x+s*.028,fy,z+.052],t+.004,t+.001);seg([x+s*.028,fy,z+.052],[x-s*.022,fy,z+.049],t+.001,t);seg([x-s*.022,fy,z+.049],[x-s*.038,fy,z+.018],t,t*.82);
-   if(i===0)box(x-s*.043,fy+.006,z+.022,.006,.012,.016,nail)}
-  seg([x+s*.03,y+.03,z-.026],[x-s*.008,y+.055,z-.004],.038,.028);seg([x-s*.008,y+.055,z-.004],[x-s*.028,y+.056,z+.04],.028,.02);box(x-s*.028,y+.069,z+.032,.013,.005,.018,nail)};
- if(w?.id==='fists'){if(sw>.9&&!G.punched)G.side=!G.side;G.punched=sw>.9;
-  for(const s of[1,-1]){const a=(s>0)===!G.side?sw:0;ox=s*(.19-a*.14);oy=-.17+a*.09+Math.sin(G.bob+s)*.006;oz=.43+a*.3;pitch=0;yw=-s*.12;hand(0,0,0,s)}return}
+ const hand=(x,y,z,s)=>{const wrist=P(x+s*.05,y-.008,z-.04),elbow=cam(s*.42+(w?.id==='fists'?0:ox*.2),-.55,.18),along=t=>V.add(elbow,V.mul(V.sub(wrist,elbow),t));
+  const shade=V.mul(skin,.9),cuff=[.13,.16,.23];
+  // рукав с манжетой, предплечье с мышцей, сужается к запястью
+  R.tube(elbow,along(.55),r,.15,.15,sleeve,.118,.118);R.tube(along(.54),along(.6),r,.128,.128,cuff,.128,.128);
+  R.tube(along(.6),along(.76),r,.088,.082,skin,.092,.08);R.tube(along(.76),wrist,r,.092,.08,skin,.056,.044);
+  if(s<0){R.tube(along(.9),along(.945),r,.072,.06,[.05,.05,.06],.07,.056);R.tube(along(.905),along(.94),r,.04,.066,[.7,.72,.76])}
+  const seg=(a,b,w0,w1,c=skin)=>R.tube(P(...a),P(...b),r,w0,w0,c,w1,w1),ball=(q,t,c=skin)=>R.tube(P(q[0],q[1]-t/2,q[2]),P(q[0],q[1]+t/2,q[2]),r,t,t,c);
+  // ладонь: основание, подушечка большого пальца, тыльная сторона
+  R.tube(wrist,P(x+s*.04,y+.004,z-.004),V.sub(P(x,y+1,z),P(x,y,z)),.056,.044,skin,.096,.045);
+  R.tube(P(x+s*.04,y+.004,z-.004),P(x+s*.038,y+.006,z+.022),V.sub(P(x,y+1,z),P(x,y,z)),.096,.045,skin,.09,.034);
+  seg([x+s*.028,y+.012,z-.034],[x+s*.012,y+.044,z-.002],.04,.032,shade);
+  for(let i=0;i<4;i++){const fy=y+.037-i*.0235,t=[.021,.022,.021,.018][i],
+    k=[x+s*.044,fy,z+.018],m=[x+s*.022,fy,z+.054],d=[x-s*.022,fy-.002,z+.05],e=[x-s*.036,fy-.004,z+.024];
+   ball(k,t+.006,shade);seg(k,m,t+.003,t);ball(m,t+.001);seg(m,d,t,t-.002);seg(d,e,t-.002,t*.76);
+   if(i===0)box(x-s*.041,fy+.005,z+.028,.005,.012,.014,nail)}
+  seg([x+s*.028,y+.032,z-.022],[x+s*.002,y+.056,z-.006],.034,.027);ball([x+s*.002,y+.056,z-.006],.028,shade);seg([x+s*.002,y+.056,z-.006],[x-s*.024,y+.057,z+.036],.026,.018);box(x-s*.024,y+.0675,z+.028,.012,.004,.016,nail)};
+
+ const mv=G.atk||'jabR',tm=1-sw,env=sw>0?Math.sin(Math.min(1,tm*1.15)*3.14159):0,wind=sw>0?Math.sin(Math.min(1,tm*3)*3.14159):0;
+ if(w?.id==='fists'){for(const s of[1,-1]){const act=sw>0&&(mv==='counter'||mv==='upper'&&s>0||(mv.endsWith('R')?s>0:s<0));
+    ox=s*.19;oy=-.17+Math.sin(G.bob+s)*.006;oz=.43;pitch=0;yw=-s*.12;
+    if(act&&mv.startsWith('jab')){ox-=s*env*.16;oy+=env*.1;oz+=env*.34}
+    if(act&&mv.startsWith('hook')){ox=s*(.19+wind*.16-env*.36);oy+=env*.11;oz+=env*.2;yw=-s*(.12+env*1.1)}
+    if(act&&mv==='upper'){ox-=s*env*.13;oy+=-wind*.16+env*.25;oz+=env*.2;pitch=env*.9}
+    if(mv==='counter'&&sw>0){const up=tm<.45?tm/.45:0,down=tm<.45?0:(tm-.45)/.55;ox=s*(.19-.13*Math.min(1,tm*3));oy=-.17+up*.3+(down?.3-down*3:0)*(down<.25?1:0)+(down>=.25?-.45+(down-.25)*.37:0);oz=.43+down*.22;pitch=up*.9-down*.7}
+    hand(0,0,0,s)}return}
+ if(melee&&!fist&&sw>0){if(mv==='slashL'){ox=.24-env*.5+wind*.08;yw=-.1-env*1.3;pitch=.7-tm*1.2;oz+=env*.1}
+   else if(mv==='slashR'){ox=.24-(1-tm)*.36+env*.06;yw=-.9+tm*1.5;pitch=.5-env*.5;oz+=env*.12}
+   else if(mv==='over'){ox=.18;yw=-.1;pitch=tm<.35?.9+tm*2:1.6-(tm-.35)*4.2;oy=-.22+wind*.14-env*.04;oz+=env*.14}
+   else{yw=-.1+tm*6.283;ox=.24-env*.2;pitch=.35+env*.5;oy=-.2+env*.08;oz+=env*.16}}
+ if(w&&!melee&&!w.kind){const pistol=ARSENAL.cat===2&&w.id!=='uzi';if(pistol){ox=.11;oy=-.19;oz=.52}if(w.id==='rpg'){ox=.23;oy=-.1;oz=.42}if(w.id==='lmg'||w.id==='gl'||w.id==='autoshot'){ox=.18;oy=-.26;yw=-.05}}
+ // доставание, дыхание, бег, перезарядка
+ const run=G.keys.ShiftLeft||Math.hypot(...G.move)>.97,idle=Math.sin(performance.now()*.0018);G.run=(G.run||0)+((run&&w&&!melee&&!G.firing?1:0)-(G.run||0))*.15;
+ oy+=idle*.0035-(G.equip||0)*.3-G.run*.06;pitch+=idle*.006-(G.equip||0)*1.1-G.run*.35;yw-=G.run*.5;ox-=G.run*.05;if(rl){yw-=rl*.25;ox-=rl*.06}
  if(!w){ // RCV4
   yw=-.32;ox=.21;oy=-.2;pitch+=.06;
   const dk=[.12,.13,.17],col={grab:M.c,push:M.y,delete:M.r,freeze:[.5,.7,1]}[RCV4.id]||[.3,1,.4],pulse=V.mul(col,.8+Math.sin(G.bob*2)*.2);
@@ -371,7 +394,7 @@ function drawViewmodel(G){
  for(const m of g.m)m[0]==='b'?box(...m.slice(1)):c3(...m.slice(1));
  if(fist){hand(0,0,0,1);return}
  hand(0,melee||w.id==='pepper'?0:-.055,0,1);
- if(!melee&&w.kind!=='spray'&&w.kind!=='taser'){ARSENAL.cat===3?hand(0,w.id==='rpg'||w.id==='gl'?-.04:-.01,w.id==='bullpup'?.1:.3,-1):hand(-.015,-.075,-.005,-1)}
+ if(!melee&&w.kind!=='spray'&&w.kind!=='taser'){if(rl){const q=Math.sin(Math.min(1,ARSENAL.rel/w.reload)*18.85),y=-.1-Math.max(0,q)*.2*rl,z=ARSENAL.cat===3?.17:.0;box(0,y+.03,z,.038,.11,.055,M.k,.2);hand(-.005,y,z,-1)}else{ARSENAL.cat===3?hand(0,w.id==='rpg'||w.id==='gl'?-.04:-.01,w.id==='bullpup'?.1:.3,-1):hand(-.015,-.075,-.005,-1)}}
  if(G.flash>.45&&g.l&&!w.silenced&&!w.kind){const y=w.id==='rpg'?.06:.05;for(const[a,s]of[[.14,.025],[.07,.06]])R.limb(P(0,y,g.l),P(0,y,g.l+a),r,s,s,[1.6,1.1,.3],.008,.008)}}
 
 // ── Детализация оружия ─────────────────────────────────────────────
@@ -628,7 +651,7 @@ Object.assign(GoreDoll.prototype,{
   if(this.provoked&&this.fear>0&&this.brave&&this.arms>35&&this.legs>30&&this.hp>35&&dist<16&&!G.driving&&Math.abs(to[1]-1.65)<1.2){
    face();this.job='fight';this.yaw=Math.atan2(to[0],to[2]);
    if(dist>1.15)this.go([G.cam.pos[0],this.root[1],G.cam.pos[2]],2.6,dt);
-   else{this.hitT=(this.hitT||0)+dt;this.job='punch';if(this.hitT>.75){this.hitT=0;this.side=!this.side;G.hurt(8);sfx(.09,.6,500)}}
+   else{this.hitT=(this.hitT||0)+dt;this.job='punch';if(this.hitT>.75){this.hitT=0;this.side=!this.side;this.hits=(this.hits||0)+1;G.hurt(this.hits%4===3?13:8);sfx(.09,.6,500)}}
    return true}
   return false},
  useGun(dt,G,dist,face){const g=this.gun,w=gunData(g.id),eye=V.add(G.cam.pos,[0,-.25,0]);this.stT+=dt;this.fear=Math.max(this.fear,5);face();
@@ -654,8 +677,13 @@ Object.assign(GoreDoll.prototype,{
  poseHook(i,x,y,z){const j=this.job,t=this.phase;
   if(this.crawling){const k=Math.sin(t),P=[[0,.42,.62],[0,.27,.32],[0,.17,-.12],[-.32,.12,.4],[-.24,.07,.68+k*.2],[.32,.12,.4],[.24,.07,.68-k*.2],[-.13,.1,-.56],[-.16,.08,-1],[.13,.1,-.56],[.16,.08,-1]];return P[i]}
   if(this.legs<45&&this.walk){const dip=Math.max(0,Math.sin(t))*.13;if(i<7){y-=dip;x+=dip*.5}if(i===9||i===10){z*=.25;y=i===10?.09:y}}
+  if(j==='aim'&&this.gun){const id=this.gun.id,big=WEAPONS.big.some(q=>q.id===id);
+    if(id==='rpg'||id==='gl'){if(i===6){x=.22;y=1.42;z=.22}if(i===5){x=.38;y=1.22;z=.08}if(i===4){x=.08;y=1.38;z=.48}if(i===3){x=-.2;y=1.25;z=.24}if(i===0){x-=.06}return[x,y,z]}
+    if(big){if(i===6){x=.15;y=1.27;z=.2}if(i===5){x=.34;y=1.24;z=-.06}if(i===4){x=.02;y=1.36;z=.52}if(i===3){x=-.24;y=1.2;z=.26}if(i===0){x+=.05;z+=.05}if(i===8)z+=.16;if(i===10)z-=.14;return[x,y,z]}}
   if(j==='aim'){if(i===6){x=.1;y=1.4;z=.55}if(i===5){x=.24;y=1.32;z=.28}if(i===4){x=0;y=1.36;z=.48}if(i===3){x=-.24;y=1.25;z=.24}}
-  if(j==='fight'||j==='punch'){const a=j==='punch'?Math.max(0,1-Math.abs((this.hitT||0)-.62)*7):0,me=i===(this.side?4:6);
+  if(j==='fight'||j==='punch'){const a=j==='punch'?Math.max(0,1-Math.abs((this.hitT||0)-.62)*7):0,me=i===(this.side?4:6),style=(this.hits||0)%4;
+   if(style===3){if(i===10){y=.1+a*.85;z=a*.75}if(i===9){y=.55+a*.3;z=a*.4}if(i===4||i===6){x=i===4?-.22:.22;y=1.35;z=.22}return[x,y,z]}
+   if(style===2&&me){x=(i===4?-1:1)*(.4-a*.4);y=1.45;z=.2+a*.45;return[x,y,z]}
    if(i===4||i===6){x=i===4?-.14:.14;y=1.45;z=.28+(me?a*.5:0)}if(i===3||i===5){x=i===3?-.28:.28;y=1.22;z=.1}}
   if(j==='pick'){if(i<3)y-=[.75,.6,.35][i];if(i<2)z+=.35;if(i===6){x=.1;y=.15;z=.45}if(i===7||i===9){y=.4;z=.28}}
   if(j==='inspect'){if(i===6){x=.08;y=1.3;z=.36}if(i===4){x=-.08;y=1.28;z=.34}if(i===0){z+=.1;y-=.06}}
@@ -760,9 +788,13 @@ update(dt,G){this.cd-=dt;if(this.rel){this.rel-=dt;if(this.rel<=0){this.rel=0;th
   for(const d of G.dolls){const to=V.sub(d.pts[0].p,eye),l=V.len(to);if(!d.dead&&l<w.range&&V.dot(V.mul(to,1/l),dir)>.9&&!rayWorld(eye,V.mul(to,1/l),l)){d.blind=7;d.stun=1}}return}
  if(w.kind==='taser'){const h=G.pick(eye,dir,w.range);FX.tracer(G.muzzle(),h.point);if(h.obj instanceof GoreDoll){h.obj.damage(h.part,w.dmg,h.point,dir,1,0);h.obj.shock=w.shock}G.shake=.1;return}
  if(w.range){ // ближний бой
-  G.swing=1;const done=new Set(),side=[Math.cos(G.cam.yaw),0,-Math.sin(G.cam.yaw)];
+  // комбо: каждый 8-й удар — контратака
+  G.combo=(G.combo||0)+1;const counter=G.combo%8===0,set=w.id==='fists'?['jabL','jabR','hookL','jabR','upper','jabL','hookR']:['slashL','slashR','over'];
+  G.atk=counter?'counter':set[G.combo%set.length];G.swing=1;G.swingRate=counter?2:4.2;const k=counter?3:1;
+  if(counter){this.cd=Math.max(w.rate,.6);G.note='КОНТРАТАКА!';G.noteT=.8;G.kick=1}
+  const done=new Set(),side=[Math.cos(G.cam.yaw),0,-Math.sin(G.cam.yaw)];
   for(const o of[0,-(w.arc||0),w.arc||0]){const d=V.norm(V.add(dir,V.mul(side,o))),h=G.pick(eye,d,w.range);
-   if(!h.obj||done.has(h.obj))continue;done.add(h.obj);G.hit(h,w.dmg,d,w.impulse,w.blood);if(w.stun&&h.obj.knock&&h.part<2)h.obj.knock(w.stun);G.hitstop=.06;G.shake=.12+w.impulse*.01}
+   if(!h.obj||done.has(h.obj))continue;done.add(h.obj);G.hit(h,w.dmg*k,counter?V.norm(V.add(d,[0,.5,0])):d,w.impulse*(counter?2.5:1),w.blood*k);if(w.stun&&h.obj.knock&&h.part<2)h.obj.knock(w.stun);G.hitstop=counter?.18:.06;G.shake=counter?.5:.12+w.impulse*.01}
   return}
  // огнестрел
  G.kick=Math.min(1,G.kick+w.recoil*6);G.cam.pitch+=w.recoil*.6;G.cam.yaw+=(Math.random()-.5)*w.recoil*.3;G.flash=w.silenced?.1:1;G.shake=Math.max(G.shake,w.recoil);
@@ -874,7 +906,8 @@ hud(){const a=ARSENAL,w=a.w,al=this.dolls.filter(d=>!d.dead).length;
  $('note').textContent=this.noteT>0?this.note:v&&!this.driving?`${v.s.name}${v.locked?' · заперто':''}`:''},
 frame(t){const real=Math.min(.1,(t-(this.last||t))/1000);this.last=t;this.fps=(this.fps||60)*.95+(real?1/real:60)*.05;
  if(this.paused){}else if(this.hitstop>0)this.hitstop-=real;else{this.acc=Math.min((this.acc||0)+real,.05);while(this.acc>=1/60){this.step(1/60);this.acc-=1/60}}
- this.shake=Math.max(0,this.shake-real*1.5);this.kick*=Math.pow(.002,real);this.flash=Math.max(0,this.flash-real*12);this.swing=Math.max(0,this.swing-real*5);
+ this.shake=Math.max(0,this.shake-real*1.5);this.kick*=Math.pow(.002,real);this.flash=Math.max(0,this.flash-real*12);this.swing=Math.max(0,this.swing-real*(this.swingRate||5));this.equip=Math.max(0,(this.equip||0)-real*3.5);
+ const held=ARSENAL.cat+':'+ARSENAL.idx[ARSENAL.cat];if(held!==this.held_){this.held_=held;this.equip=1;this.swing=0}
  this.render();this.hud();requestAnimationFrame(t=>this.frame(t))}};
 // Тело: раны, отрыв конечностей, органы, броня, импланты, кровопотеря и обмороки.
 const LIMBS={head:{pts:[0],root:0,name:'Голова'},la:{pts:[3,4],root:3,name:'Левая рука'},ra:{pts:[5,6],root:5,name:'Правая рука'},ll:{pts:[7,8],root:7,name:'Левая нога'},rl:{pts:[9,10],root:9,name:'Правая нога'}};
