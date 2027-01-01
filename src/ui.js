@@ -35,7 +35,7 @@ const head=()=>panel.innerHTML='<h1>GB<em>C</em></h1><p>ПЕСОЧНИЦА С Р
 function main(){head();btn(started?'Продолжить':'Играть',play,'go');btn('Карта: '+MAPS[G.map].name,maps);btn('Настройки',settings);btn('Управление',help)}
 function maps(){head();MAPS.forEach((m,i)=>btn(m.name,()=>{G.load(i);main()},i===G.map?'go':''));btn('Назад',main)}
 function settings(){head();btn('Кровь: '+['выкл','мало','норма','много'][FX.gore],()=>{FX.gore=(FX.gore+1)%4;if(!FX.gore)FX.decals.clear();settings()});
- btn('Чувствительность: '+G.sens.toFixed(1),()=>{G.sens=G.sens>=2?.5:G.sens+.25;settings()});btn('Очистить следы',()=>FX.clear());btn('Назад',main)}
+ btn('Чувствительность: '+G.sens.toFixed(1),()=>{G.sens=G.sens>=2?.5:G.sens+.25;settings()});btn('Блум: '+(R.bloomOn?'вкл':'выкл'),()=>{R.bloomOn=!R.bloomOn;settings()});btn('Очистить следы',()=>FX.clear());btn('Назад',main)}
 function help(){head();el('help','Слева экрана — ходьба, справа — обзор.<br>Слот внизу — выбрать оружие, повторное нажатие — весь арсенал.<br>ПК: WASD, мышь, 1–5, Q режим RCV4, E сесть, L замок, Esc меню.',panel);btn('Назад',main)}
 function play(){started=true;menu.hidden=true;G.paused=false}
 G.openMenu=()=>{menu.hidden=false;ars.hidden=true;G.paused=true;G.firing=false;G.move=[0,0];G.keys={};document.exitPointerLock?.();main()};

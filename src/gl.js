@@ -7,15 +7,22 @@ const R={data:new Float32Array(10*200000),n:0,
 init(cv){const gl=this.gl=cv.getContext('webgl',{antialias:true});this.cv=cv;
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
 const p=gl.createProgram();
-gl.attachShader(p,sh(gl.VERTEX_SHADER,`attribute vec3 p,n;attribute vec4 c;uniform mat4 m;varying vec3 vp,vn;varying vec4 vc;
-void main(){vp=p;vn=n;vc=c;gl_Position=m*vec4(p,1.);}`));
-gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 vp,vn;varying vec4 vc;uniform vec3 eye,fog,sun,fp;uniform float flash;
-void main(){vec3 col=vc.rgb;if(dot(vn,vn)>.1){vec3 n=normalize(vn);float d=max(dot(n,sun),0.);
-col*=.36+.16*n.y+.62*d;vec3 l=fp-vp;float q=length(l);col+=vc.rgb*vec3(1.,.7,.35)*flash*max(dot(n,l/q),0.)*4./(1.+q*q*.2);}
+gl.attachShader(p,sh(gl.VERTEX_SHADER,`attribute vec3 p,n;attribute vec4 c;uniform mat4 m;uniform float sk;varying vec3 vp,vn;varying vec4 vc;
+void main(){vp=p;vn=n;vc=c;gl_Position=sk>.5?vec4(p.xy,.999,1.):m*vec4(p,1.);}`));
+gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec3 vp,vn;varying vec4 vc;uniform float sk;uniform vec3 eye,fog,sun,fp;uniform float flash;
+void main(){if(sk>.5){gl_FragColor=vc;return;}vec3 col=vc.rgb;if(dot(vn,vn)>.1){vec3 n=normalize(vn);float d=max(dot(n,sun),0.);
+if(n.y>.9&&vp.y<.25){vec2 q=floor(vp.xz*3.);col*=.9+.2*fract(sin(dot(mod(q,61.),vec2(12.9898,78.233)))*437.5);}
+vec3 e=normalize(eye-vp);float hi=max(col.r,max(col.g,col.b)),lo=min(col.r,min(col.g,col.b)),metal=1.-clamp((hi-lo)*3.,0.,1.);
+float sp=pow(max(dot(reflect(-sun,n),e),0.),24.),fr=pow(1.-max(dot(n,e),0.),3.);
+col*=.36+.16*n.y+.62*d;col+=sp*(.07+.22*metal)+fog*fr*(.05+.16*metal);vec3 l=fp-vp;float q=length(l);col+=vc.rgb*vec3(1.,.7,.35)*flash*max(dot(n,l/q),0.)*4./(1.+q*q*.2);}
 float f=smoothstep(25.,80.,length(vp-eye));col=pow(col,vec3(1.18));col=mix(col,fog,f);col=col/(col+.18)*1.18;gl_FragColor=vec4(col,vc.a);}`));
-gl.linkProgram(p);gl.useProgram(p);this.u={};for(const k of['m','eye','fog','sun','fp','flash'])this.u[k]=gl.getUniformLocation(p,k);
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-[['p',3,0],['n',3,12],['c',4,24]].forEach(([a,s,o])=>{const l=gl.getAttribLocation(p,a);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,40,o)});
+gl.linkProgram(p);gl.useProgram(p);this.main=p;this.u={};for(const k of['sk','m','eye','fog','sun','fp','flash'])this.u[k]=gl.getUniformLocation(p,k);
+this.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);this.pointers=()=>[['p',3,0],['n',3,12],['c',4,24]].forEach(([a,s,o])=>{const l=gl.getAttribLocation(p,a);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,40,o)});this.pointers();
 gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)},
 vert(p,n,c){const d=this.data;let i=this.n*10;if(i+10>d.length)return;d[i++]=p[0];d[i++]=p[1];d[i++]=p[2];d[i++]=n[0];d[i++]=n[1];d[i++]=n[2];d[i++]=c[0];d[i++]=c[1];d[i++]=c[2];d[i]=c[3]??1;this.n++},
 quad(a,b,c,d,col,n){n=n||V.norm(V.cross(V.sub(b,a),V.sub(d,a)));for(const p of[a,b,c,a,c,d])this.vert(p,n,col)},

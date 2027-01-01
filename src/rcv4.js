@@ -16,4 +16,4 @@ update(G){const h=this.held;if(!h)return;if(!G.firing&&!G.sticky){this.held=null
  const a=h.obj.pts[h.i],t=V.add(G.eye(),V.mul(G.dir(),h.dist)),d=V.mul(V.sub(t,a.p),.25);
  if(h.obj instanceof GoreDoll){h.obj.pin={i:h.i,p:V.add(a.p,d)};if(!h.obj.dead&&Math.random()<.08){const q=h.obj.pts[[4,6,8,10][Math.random()*4|0]];q.push([(Math.random()-.5)*4,Math.random()*2,(Math.random()-.5)*4])}}
  else for(const q of h.obj.pts){const k=q===a?1:.6;for(let j=0;j<3;j++){q.p[j]+=d[j]*k;q.o[j]+=d[j]*k*.7+(q.p[j]-q.o[j])*.08}}
- h.obj.knock?.(.5);FX.tracer(G.muzzle(),a.p)}};
+ h.obj.knock?.(.5)}};

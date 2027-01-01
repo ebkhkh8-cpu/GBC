@@ -157,7 +157,7 @@ function drawViewmodel(G){
  oy+=idle*.0035-(G.equip||0)*.3-G.run*.06;pitch+=idle*.006-(G.equip||0)*1.1-G.run*.35;yw-=G.run*.5;ox-=G.run*.05;if(rl){yw-=rl*.25;ox-=rl*.06}
  if(!w){ // RCV4
   yw=-.32;ox=.21;oy=-.2;pitch+=.06;
-  const dk=[.12,.13,.17],col={grab:M.c,push:M.y,delete:M.r,freeze:[.5,.7,1]}[RCV4.id]||[.3,1,.4],pulse=V.mul(col,.8+Math.sin(G.bob*2)*.2);
+  const dk=[.12,.13,.17],col={grab:M.c,push:M.y,delete:M.r,freeze:[.5,.7,1]}[RCV4.id]||[.3,1,.4],pulse=V.mul(col,1.9+Math.sin(G.bob*2)*.4);
   const metal=[.42,.44,.5],ring=(z,rad,col,t=.012)=>c3(0,.035,z,z+t,rad,col);
   box(0,.03,.07,.11,.095,.17,dk);box(0,.082,.07,.085,.014,.15,metal);box(0,-.022,.08,.08,.016,.15,metal);
   box(0,-.07,-.005,.046,.13,.062,M.k,.3);box(0,-.035,.05,.014,.04,.014,pulse,.3);box(0,-.075,.055,.014,.012,.09,dk);
@@ -169,6 +169,8 @@ function drawViewmodel(G){
   for(const s of[-1,1]){c3(s*.07,.045,0,.12,.021,pulse);ring;c3(s*.07,.045,-.02,0,.025,metal);c3(s*.07,.045,.12,.14,.025,metal);box(s*.058,.012,.06,.012,.028,.13,dk)}
   // экран-радар: точки — GoreDoll вокруг игрока
   box(0,.036,-.018,.096,.074,.008,metal);box(0,.036,-.024,.084,.062,.005,[.02,.12,.14]);
+  for(let i=0;i<5;i++){box(.058,.065-i*.002,.01+i*.03,.004,.012,.018,V.mul(pulse,i<=(performance.now()/180|0)%5?1:.25));box(-.058,.03,.0+i*.028,.005,.05,.008,metal)}
+  c3(.04,-.005,-.01,.13,.009,[.8,.5,.15]);c3(-.04,-.005,-.01,.13,.009,[.8,.5,.15]);box(0,.094,.07,.03,.008,.12,dk);box(0,.1,.07,.016,.006,.1,pulse);
   for(const o of G.dolls){const dx=o.pts[2].p[0]-e[0],dz=o.pts[2].p[2]-e[2],px=(dx*r[0]+dz*r[2])/30,pz=(-dx*Math.sin(yaw)-dz*Math.cos(yaw))/30;if(Math.abs(px)<1&&Math.abs(pz)<1)box(px*.036,.036+pz*.026,-.029,.007,.007,.003,o.dead?M.r:M.c)}
   box(0,.036,-.03,.005,.006,.003,M.b);hand(0,-.06,-.01,1);hand(-.05,.0,.14,-1);return}
  const g=GUNS[w.id]||GUNS.g17;

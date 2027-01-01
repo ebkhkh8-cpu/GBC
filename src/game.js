@@ -79,9 +79,9 @@ bump(v,dt){const hw=v.s.hw,hl=v.s.hl,sp=v.speed,push=(p,r)=>{const l=v.local(p),
    if(rel>0){v.v=V.add(v.v,V.mul(n,rel*.6));o.v=V.sub(o.v,V.mul(n,rel*.6));if(rel>3){const q=v.local(p);v.dent(q,V.norm([-q[0],0,-q[2]]),rel*.02);o.dent(l,V.norm([-l[0],0,-l[2]]),rel*.02);v.damage(rel*3,this);o.damage(rel*3,this)}}break}}},
 render(){const m=MAPS[this.map],sh=this.shake,c={pos:V.add(this.cam.pos,[(Math.random()-.5)*sh*.3,(Math.random()-.5)*sh*.3,0]),yaw:this.cam.yaw,pitch:this.cam.pitch};
  const w=ARSENAL.w,zoom=this.aim&&w?.zoom?w.zoom:1;
- R.begin(c,(1.2+this.kick*.12)*zoom,m.env);R.light(this.flashAt&&this.flash>1?this.flashAt:this.muzzle(),Math.max(0,this.flash));
+ R.begin(c,(1.2+this.kick*.12)*zoom,m.env);if(m.sky)R.sky(c,(1.2+this.kick*.12)*zoom,m.env);R.light(this.flashAt&&this.flash>1?this.flashAt:this.muzzle(),Math.max(0,this.flash));
  for(const b of m.boxes)R.box(...b);
- scenery(m);
+ scenery(m);decor(m);
  for(const z of m.hazards)R.box(z.x,.02,z.z,z.w,.04,z.d,z.c);
  for(const d of this.dolls)d.draw();for(const o of this.props)o.draw();for(const g of this.guns){if(g.holder){const d=g.holder,h=d.pts[6].p,fw=d.job==='aim'?V.norm(V.sub(this.cam.pos,V.add(h,[0,.3,0]))):V.norm(V.add(V.sub(h,d.pts[5].p),[Math.sin(d.yaw)*.3,0,Math.cos(d.yaw)*.3]));drawGun(g.id,V.add(h,V.mul(fw,.03)),fw,[0,1,0])}else drawGun(g.id,g.p,[Math.sin(g.a),0,Math.cos(g.a)],[Math.cos(g.a),0,-Math.sin(g.a)])}for(const v of this.vehicles)v.draw(false);for(const s of this.shots)R.box(...s.p,.18,.18,.18,[.25,.3,.15]);
  FX.draw();R.flush(false);
@@ -89,8 +89,9 @@ render(){const m=MAPS[this.map],sh=this.shake,c={pos:V.add(this.cam.pos,[(Math.r
  for(const o of[...this.dolls,...this.props]){const p=o.center?o.center():o.pts[2].p,h=rayWorld(p,[0,-1,0],8);if(!h)continue;const y=p[1]-h.t+.012,r=o.type==='car'?1.7:.55,a=[0,0,0,.35*(1-h.t/8)];
   for(let i=0;i<10;i++){const q=j=>[p[0]+Math.cos(j*.628)*r,y,p[2]+Math.sin(j*.628)*r];R.vert([p[0],y,p[2]],[0,0,0],a);R.vert(q(i),[0,0,0],a);R.vert(q(i+1),[0,0,0],a)}}
  for(const v of this.vehicles){const h=rayWorld(V.add(v.pos,[0,.5,0]),[0,-1,0],8);if(h){const y=v.pos[1]+.5-h.t+.012,q=(x,z)=>{const p=v.world([x*v.s.hw*1.1,0,z*v.s.hl*1.05]);p[1]=y;return p};R.quad(q(-1,-1),q(1,-1),q(1,1),q(-1,1),[0,0,0,.35],[0,0,0])}}
-  FX.drawAlpha();for(const v of this.vehicles)v.draw(true);R.flush(true);
-  if(!this.driving){R.gl.clear(R.gl.DEPTH_BUFFER_BIT);this.viewmodel();R.flush(false)}},
+  FX.drawAlpha();beam(this);for(const v of this.vehicles)v.draw(true);R.flush(true);
+  if(!this.driving){R.gl.clear(R.gl.DEPTH_BUFFER_BIT);this.viewmodel();R.flush(false)}
+  R.bloom();},
 viewmodel(){drawViewmodel(this)},
 hud(){const a=ARSENAL,w=a.w,al=this.dolls.filter(d=>!d.dead).length;
  $('info').textContent=`HP ${Math.ceil(this.hp)} · ${MAPS[this.map].name} · живых ${al}/${this.dolls.length} · кровь ${FX.gore} · ${this.fps|0} FPS`;
