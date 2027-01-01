@@ -94,7 +94,7 @@ render(){const m=MAPS[this.map],sh=this.shake,c={pos:V.add(this.cam.pos,[(Math.r
 viewmodel(){drawViewmodel(this)},
 hud(){const a=ARSENAL,w=a.w,al=this.dolls.filter(d=>!d.dead).length;
  $('info').textContent=`HP ${Math.ceil(this.hp)} · ${MAPS[this.map].name} · живых ${al}/${this.dolls.length} · кровь ${FX.gore} · ${this.fps|0} FPS`;
- $('wep').textContent=w?`${a.names[a.cat]}: ${w.name}${w.mag?'  '+(a.rel?'перезарядка…':a.rounds()+'/'+w.mag):''}`:`RCV4 ▸ ${RCV4.modes[RCV4.mode][1]}`;
+ $('wep').textContent=w?`${a.names[a.cat]}: ${w.name}${w.mag?'  '+(a.rel?'перезарядка…':a.rounds()+'/'+w.mag):''}`:`RCV4 ▸ ${RCV4.id==='doll'?'NPC: '+NPCS.find(n=>n.id===RCV4.npc).name:RCV4.modes[RCV4.mode][1]}`;
  const v=this.driving||this.nearCar();if(this.driving)$('wep').textContent=`${v.s.name} · ${v.speed*3.6|0} км/ч · ${Math.max(0,v.hp/v.s.hp*100|0)}%`;
  $('note').textContent=this.noteT>0?this.note:v&&!this.driving?`${v.s.name}${v.locked?' · заперто':''}`:''},
 frame(t){const real=Math.min(.1,(t-(this.last||t))/1000);this.last=t;this.fps=(this.fps||60)*.95+(real?1/real:60)*.05;

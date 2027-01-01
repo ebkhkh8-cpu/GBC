@@ -2,7 +2,7 @@
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="GBC"
-        android:icon="@drawable/icon"
+        android:icon="@mipmap/app_icon"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true">
         <activity

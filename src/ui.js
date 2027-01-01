@@ -18,10 +18,16 @@ let shown='';setInterval(()=>{const key=ARSENAL.cat+':'+ARSENAL.idx+':'+RCV4.mod
  slots.forEach((b,c)=>{const w=c?list(c)[ARSENAL.idx[c]]:null;b.className='slot'+(c===ARSENAL.cat?' on':'');b.innerHTML=icon(w?.id)+`<span>${w?w.name:RCV4.modes[RCV4.mode][1]}</span>`})},120);
 // арсенал: вкладки категорий и карточки
 const ars=el('sheet'),tabs=el('tabs','',ars),grid=el('grid','',ars);ars.hidden=true;
-function openArsenal(c){document.exitPointerLock?.();G.firing=false;ars.hidden=false;tabs.innerHTML='';grid.innerHTML='';
- ARSENAL.names.forEach((n,i)=>{const t=el('tab'+(i===c?' on':''),n,tabs);t.onclick=()=>openArsenal(i)});el('tab x','✕',tabs).onclick=()=>ars.hidden=true;
+function closeArs(){ars.hidden=true;G.paused=!menu.hidden}
+function openArsenal(c){document.exitPointerLock?.();G.firing=false;G.move=[0,0];G.keys={};G.paused=true;ars.hidden=false;tabs.innerHTML='';grid.innerHTML='';
+ ARSENAL.names.forEach((n,i)=>{const t=el('tab'+(i===c?' on':''),n,tabs);t.onclick=()=>openArsenal(i)});el('tab'+(c===5?' on':''),'NPC',tabs).onclick=()=>openArsenal(5);el('tab x','✕',tabs).onclick=closeArs;
+ if(c===5){NPCS.forEach(t=>{el('card'+(t.id===RCV4.npc?' on':''),npcIcon(t)+`<span>${t.name}</span>`,grid).onclick=()=>pickNPC(t.id)});return}
  const items=c?list(c).map((w,i)=>[w.name,w.id,i===ARSENAL.idx[c]]):RCV4.modes.map(([id,n],i)=>[n,null,i===RCV4.mode]);
- items.forEach(([name,id,on],i)=>{el('card'+(on?' on':''),(c?icon(id,true):'')+`<span>${name}</span>`,grid).onclick=()=>{ARSENAL.cat=c;if(c){ARSENAL.idx[c]=i;ARSENAL.rel=0;ARSENAL.cd=.2}else RCV4.set(i);ars.hidden=true}})}
+ items.forEach(([name,id,on],i)=>{el('card'+(on?' on':''),(c?icon(id,true):'')+`<span>${name}</span>`,grid).onclick=()=>{ARSENAL.cat=c;if(c){ARSENAL.idx[c]=i;ARSENAL.rel=0;ARSENAL.cd=.2}else RCV4.set(i);closeArs()}})}
+// выбор NPC: дальше кнопка огня ставит его в мир
+function pickNPC(id){RCV4.npc=id;ARSENAL.cat=0;RCV4.set(RCV4.modes.findIndex(m=>m[0]==='doll'));shown='';closeArs();npcSlot()}
+const npcBtn=el('slot','',dock),npcSlot=()=>{const t=NPCS.find(n=>n.id===RCV4.npc);npcBtn.innerHTML=npcIcon(t)+`<span>NPC</span>`};
+npcBtn.onpointerdown=e=>{e.preventDefault();openArsenal(5)};npcSlot();
 // главное меню и пауза
 const menu=el('menu'),panel=el('panel','',menu);let started=false;G.paused=true;G.sens=1;
 const btn=(t,f,cls='')=>{el('mb '+cls,t,panel).onclick=f};
@@ -34,7 +40,7 @@ function help(){head();el('help','Слева экрана — ходьба, сп
 function play(){started=true;menu.hidden=true;G.paused=false}
 G.openMenu=()=>{menu.hidden=false;ars.hidden=true;G.paused=true;G.firing=false;G.move=[0,0];G.keys={};document.exitPointerLock?.();main()};
 G.openArsenal=openArsenal;main();
-addEventListener('keydown',e=>{if(e.code==='Escape')ars.hidden?G.openMenu():ars.hidden=true});
+addEventListener('keydown',e=>{if(e.code==='Escape')ars.hidden?G.openMenu():closeArs()});
 // видимый джойстик
 const stick=el('stick','<i></i>'),knob=stick.firstChild;stick.hidden=true;let id=null,sx,sy;
 const cv=$('c');

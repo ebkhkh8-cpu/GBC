@@ -34,7 +34,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" vie
 <text x="512" y="930" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="900" font-style="italic" font-size="190" letter-spacing="14" fill="#f4efe6" stroke="#8e0710" stroke-width="18" paint-order="stroke">GB<tspan fill="#ff3b2f">C</tspan></text></svg>'''
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for size, out in [(1024, root/"art/avatar.png"), (192, root/"app/src/main/res/drawable-nodpi/icon.png")]:
+    for size, out in [(1024, root/"art/avatar.png"), (192, root/"app/src/main/res/drawable-nodpi/icon.png"), (432, root/"app/src/main/res/drawable-nodpi/icon_full.png")]:
         g = b.new_page(viewport={"width": size, "height": size})
         g.set_content('<body style="margin:0">' + svg.replace('width="1024" height="1024"', f'width="{size}" height="{size}"'))
         g.screenshot(path=str(out))

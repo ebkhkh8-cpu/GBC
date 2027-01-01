@@ -24,6 +24,7 @@ class GoreDoll{
   if(this.gun&&(this.dead||this.down>0||this.car))this.dropGun(player);
   if(this.down>0)this.job=null;
   if(!this.frozen)this.bleedFx(dt,player);
+  npcThink(this,dt,player);
   if(this.car){if(!this.frozen)this.autopilot(dt,player);return}
   if(this.frozen){for(const a of this.pts)a.o=[...a.p];return}
   this.stun-=dt;this.blind-=dt;this.down-=dt;
@@ -34,6 +35,7 @@ class GoreDoll{
    const pel=this.pts[2].p;
    if(this.power===0){this.root=[pel[0],Math.max(0,pel[1]-1),pel[2]];const g=rayWorld([pel[0],pel[1]+.3,pel[2]],[0,-1,0],6);if(g)this.root[1]=pel[1]+.3-g.t}
    this.power=Math.min(1,this.power+dt*(this.fear>0?1.4:.7));if(this.stun<=0&&this.blind<=0&&this.power>.8&&this.act(dt,player)){}else if(this.fear>0&&this.fs&&this.stun<=0&&this.blind<=0){if(this.power>.8)this.panic(dt,player);if(this.car)return}else this.ai(dt,player);
+   const gh=rayWorld([this.root[0],this.root[1]+.55,this.root[2]],[0,-1,0],40);if(!gh||gh.t>1.1)this.knock(1);else this.root[1]+=.55-gh.t;
    const c=Math.cos(this.yaw),s=Math.sin(this.yaw),k=.3*this.power*this.power,sw=Math.sin(this.phase)*this.walk;
    POSE.forEach((q,i)=>{let[x,y,z]=q;
     if(i===7||i===8){z+=sw*(i===8?.32:.16);if(i===8)y+=Math.max(0,Math.cos(this.phase))*.09*this.walk}if(i===9||i===10){z-=sw*(i===10?.32:.16);if(i===10)y+=Math.max(0,-Math.cos(this.phase))*.09*this.walk}
