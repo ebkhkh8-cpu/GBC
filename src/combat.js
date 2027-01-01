@@ -6,8 +6,8 @@ const newGun=(id,p,ammo,v=[0,0,0])=>({id,p:[...p],v,ammo,a:Math.random()*6.3,hol
 const gunData=id=>[...WEAPONS.small,...WEAPONS.big].find(w=>w.id===id);
 // модель оружия в мире (те же детали, что и в руках игрока)
 function drawGun(id,o,fw,up){const rt=V.norm(V.cross(up,fw)),P=(x,y,z)=>V.add(o,V.add(V.mul(rt,x),V.add(V.mul(up,y),V.mul(fw,z))));
- for(const m of GUNS[id].m){if(m[0]==='c'){R.cyl(P(m[1],m[2],m[3]),P(m[1],m[2],m[4]),m[5],m[6],6);continue}
-  const[,x,y,z,w,h,d,c,t=0]=m,k=[];for(let i=0;i<8;i++){const dy=((i&2)?h:-h)/2,dz=((i&4)?d:-d)/2;k.push(P(x+((i&1)?w:-w)/2,y+dy*Math.cos(t)+dz*Math.sin(t),z+dz*Math.cos(t)-dy*Math.sin(t)))}R.hexa(k,c)}}
+ for(const m of GUNS[id].m){if(m[0]==='c'){R.cyl(P(m[1],m[2],m[3]),P(m[1],m[2],m[4]),m[5],m[6],m[5]>.02?10:6);continue}
+  const[,x,y,z,w,h,d,c,t=0]=m,k=[];for(let i=0;i<8;i++){const dy=((i&2)?h:-h)/2,dz=((i&4)?d:-d)/2;k.push(P(x+((i&1)?w:-w)/2,y+dy*Math.cos(t)+dz*Math.sin(t),z+dz*Math.cos(t)-dy*Math.sin(t)))}Math.min(w,h)>.017?R.cham(k,c):R.hexa(k,c)}}
 
 Object.defineProperty(GoreDoll.prototype,'crawling',{get(){return this.legs<=0}});
 Object.assign(GoreDoll.prototype,{
