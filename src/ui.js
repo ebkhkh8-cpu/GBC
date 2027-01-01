@@ -48,7 +48,7 @@ cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches)if(id===nul
 cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===id){const x=t.clientX-sx,y=t.clientY-sy,k=Math.min(1,50/(Math.hypot(x,y)||1));knob.style.transform=`translate(${x*k}px,${y*k}px)`}});
 for(const n of['touchend','touchcancel'])cv.addEventListener(n,e=>{for(const t of e.changedTouches)if(t.identifier===id){id=null;stick.hidden=true}});
 // иконки кнопок
-const I={drop:'<path d="M10 3h4v8h4l-6 7-6-7h4zM5 19h14v2H5z"/>',menu:'<path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>',use:'<path d="M5 11l2-5h10l2 5v7h-2v-2H7v2H5zm3-3l-1 3h10l-1-3z"/>',lock:'<path d="M7 10V7a5 5 0 0110 0v3h1v10H6V10zm2 0h6V7a3 3 0 00-6 0z"/>',
+const I={inspect:'<path d="M10 3a7 7 0 105 12l5 6 2-2-6-5A7 7 0 0010 3zm0 2a5 5 0 110 10 5 5 0 010-10z"/>',drop:'<path d="M10 3h4v8h4l-6 7-6-7h4zM5 19h14v2H5z"/>',menu:'<path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>',use:'<path d="M5 11l2-5h10l2 5v7h-2v-2H7v2H5zm3-3l-1 3h10l-1-3z"/>',lock:'<path d="M7 10V7a5 5 0 0110 0v3h1v10H6V10zm2 0h6V7a3 3 0 00-6 0z"/>',
 jump:'<path d="M12 3l7 8h-4v6H9v-6H5zM6 19h12v2H6z"/>',alt:'<path d="M11 2h2v5h-2zm0 15h2v5h-2zM2 11h5v2H2zm15 0h5v2h-5zM10 10h4v4h-4z"/>',reload:'<path d="M12 5a7 7 0 107 7h-2a5 5 0 11-5-5v3l5-4-5-4z"/>',fire:'<path d="M13 2c1 5 6 7 6 13a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 1-8 3-10z"/>'};
 document.querySelectorAll('[data-i]').forEach(b=>b.innerHTML=svg(I[b.dataset.i]));
 })();

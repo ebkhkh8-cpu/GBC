@@ -5,7 +5,7 @@ const SKIN=[.85,.62,.48],PANTS=[.16,.18,.28];
 const BONES=[[1,2,.17,'torso'],[1,3,.07,'arm'],[3,4,.06,'arm',SKIN],[1,5,.07,'arm'],[5,6,.06,'arm',SKIN],[2,7,.09,'leg',PANTS],[7,8,.075,'leg',PANTS],[2,9,.09,'leg',PANTS],[9,10,.075,'leg',PANTS]];
 const MULT={head:2.5,torso:1,arm:.6,leg:.7};
 const LINKS=[...[[0,1],[1,2],[1,3],[3,4],[1,5],[5,6],[2,7],[7,8],[2,9],[9,10]].map(([a,b])=>[a,b,V.len(V.sub(POSE[a],POSE[b]))]),
- [0,2,.7,1],[1,4,.3,1],[1,6,.3,1],[2,8,.52,1],[2,10,.52,1],[7,9,.18,1],[8,10,.17,1],[3,5,.4,1],[1,7,.7,1],[1,9,.7,1],[0,3,.3,1],[0,5,.3,1]];
+ [0,2,.74,1],[1,4,.3,1],[1,6,.3,1],[2,8,.52,1],[2,10,.52,1],[7,9,.18,1],[8,10,.17,1],[3,5,.4,1],[1,7,.7,1],[1,9,.7,1],[0,3,.3,1],[0,5,.3,1]];
 class GoreDoll{
  constructor(pos){this.pts=POSE.map((q,i)=>new Pt(V.add(pos,q),i===0?.16:i<3?.15:.09));
   this.shirt=[Math.random()*.6+.1,Math.random()*.5+.1,Math.random()*.6+.15];
@@ -25,6 +25,7 @@ class GoreDoll{
   if(this.down>0)this.job=null;
   if(!this.frozen)this.bleedFx(dt,player);
   npcThink(this,dt,player);
+  this.bodyThink(dt,player);
   if(this.car){if(!this.frozen)this.autopilot(dt,player);return}
   if(this.frozen){for(const a of this.pts)a.o=[...a.p];return}
   this.stun-=dt;this.blind-=dt;this.down-=dt;
@@ -37,7 +38,7 @@ class GoreDoll{
    this.power=Math.min(1,this.power+dt*(this.fear>0?1.4:.7));if(this.stun<=0&&this.blind<=0&&this.power>.8&&this.act(dt,player)){}else if(this.fear>0&&this.fs&&this.stun<=0&&this.blind<=0){if(this.power>.8)this.panic(dt,player);if(this.car)return}else this.ai(dt,player);
    const gh=rayWorld([this.root[0],this.root[1]+.55,this.root[2]],[0,-1,0],40);if(!gh||gh.t>1.1)this.knock(1);else this.root[1]+=.55-gh.t;
    const c=Math.cos(this.yaw),s=Math.sin(this.yaw),k=.3*this.power*this.power,sw=Math.sin(this.phase)*this.walk;
-   POSE.forEach((q,i)=>{let[x,y,z]=q;
+   POSE.forEach((q,i)=>{if(this.cut?.pts.has(i))return;let[x,y,z]=q;
     if(i===7||i===8){z+=sw*(i===8?.32:.16);if(i===8)y+=Math.max(0,Math.cos(this.phase))*.09*this.walk}if(i===9||i===10){z-=sw*(i===10?.32:.16);if(i===10)y+=Math.max(0,-Math.cos(this.phase))*.09*this.walk}
     if(i===4||i===3){z-=sw*(i===4?.22:.08)}if(i===6||i===5){z+=sw*(i===6?.22:.08)}
     if(this.blind>0&&(i===4||i===6)){x*=.2;y=1.65;z=.22}
@@ -53,7 +54,7 @@ class GoreDoll{
    // потеря равновесия: таз увело далеко от опоры
    if(this.power>.9&&Math.hypot(pel[0]-this.root[0],pel[2]-this.root[2])>.65)this.knock(1.5);
   }else this.power=0;
-  for(let n=0;n<8;n++){if(this.pin)this.pts[this.pin.i].p=[...this.pin.p];solve(this.pts,LINKS);for(const a of this.pts)collide(a)}
+  for(let n=0;n<8;n++){if(this.pin)this.pts[this.pin.i].p=[...this.pin.p];solve(this.pts,this.links||LINKS);for(const a of this.pts)collide(a)}
   if(this.pin){this.pts[this.pin.i].p=[...this.pin.p];this.pin=null}
   for(const a of this.pts)if(a.hit>.2){FX.blood(a.p,[0,1,0],4);this.hp-=a.hit*30}}
  ai(dt,player){

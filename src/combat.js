@@ -18,10 +18,10 @@ Object.assign(GoreDoll.prototype,{
   if(this.crawling){this.walk=1;this.phase+=dt*6;if(this.fear>0)this.yaw=Math.atan2(-to[0],-to[2]);
    const d=[Math.sin(this.yaw),0,Math.cos(this.yaw)];if(rayWorld(V.add(this.root,[0,.25,0]),d,.9))this.yaw+=2;else this.root=V.add(this.root,V.mul(d,.35*dt));return true}
   if(this.gun)return this.useGun(dt,G,dist,face);
-  if(!this.noGun&&this.arms>20){let best=null,bd=this.fear>0?14:5;for(const g of G.guns){if(g.holder||(g.wanted&&g.wanted!==this&&!g.wanted.dead&&g.wanted.down<=0))continue;const l=V.len(V.sub(g.p,this.root));if(l<bd&&g.p[1]<this.root[1]+.8){bd=l;best=g}}
+  if(!this.noGun&&this.arms>20&&this.provoked){let best=null,bd=this.fear>0?14:5;for(const g of G.guns){if(g.holder||(g.wanted&&g.wanted!==this&&!g.wanted.dead&&g.wanted.down<=0))continue;const l=V.len(V.sub(g.p,this.root));if(l<bd&&g.p[1]<this.root[1]+.8){bd=l;best=g}}
    if(best){best.wanted=this;this.job='get';if(bd<.55){this.job='pick';this.walk=0;if((this.pickT=(this.pickT||0)+dt)>.6){this.pickT=0;this.gun=best;best.holder=this;best.wanted=null;this.st='aim';this.stT=0;this.clicks=0}}
      else this.go([best.p[0],this.root[1],best.p[2]],2.4,dt);return true}}
-  if(this.fear>0&&this.brave&&this.arms>35&&this.legs>30&&this.hp>35&&dist<16&&!G.driving&&Math.abs(to[1]-1.65)<1.2){
+  if(this.provoked&&this.fear>0&&this.brave&&this.arms>35&&this.legs>30&&this.hp>35&&dist<16&&!G.driving&&Math.abs(to[1]-1.65)<1.2){
    face();this.job='fight';this.yaw=Math.atan2(to[0],to[2]);
    if(dist>1.15)this.go([G.cam.pos[0],this.root[1],G.cam.pos[2]],2.6,dt);
    else{this.hitT=(this.hitT||0)+dt;this.job='punch';if(this.hitT>.75){this.hitT=0;this.side=!this.side;G.hurt(8);sfx(.09,.6,500)}}
@@ -61,7 +61,7 @@ Object.assign(GoreDoll.prototype,{
   return[x,y,z]},
  bleedFx(dt,G){const calm=!this.job||this.job==='inspect';this.clutching=!this.dead&&this.wounds.some(w=>w.t>0)&&this.arms>10&&calm&&this.fs!=='handle';
   const press=this.clutching?.3:1,pulse=Math.pow(Math.max(0,Math.sin(performance.now()*.008+this.yaw)),3);
-  for(const w of this.wounds){if(!(w.t>0))continue;w.t-=dt*(this.clutching?2:1);const q=V.add(this.pts[w.part].p,w.off),out=V.norm(V.add(V.sub(q,this.pts[w.part===0?1:2].p),[0,.25,0])),
+  for(const w of this.wounds){if(!(w.t>0))continue;w.t-=dt*(this.clutching?2:1);const S=woundAt(this,this.pts.map(a=>a.p),w),q=S.q,out=V.norm(V.add(S.n,[0,.25,0])),
     pow=w.power*press*(this.dead?.5:1)*Math.min(1,w.t/2)*(.55+pulse);
    let n=pow*dt*220*[0,.5,1,1.6][FX.gore];n=Math.floor(n+Math.random());
    for(let i=0;i<n;i++){const r=()=>(Math.random()-.5)*.35,sp=1.8+pow*2.4+Math.random()*.6;FX.drop(q,[out[0]*sp+r(),out[1]*sp+r()+1.1,out[2]*sp+r()])}}

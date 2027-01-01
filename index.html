@@ -20,12 +20,14 @@ button:active{background:#ff7a1a}button svg{width:100%;height:100%}
 .panel{width:260px;padding:14px 0 14px 8vw;display:flex;flex-direction:column;gap:7px}
 h1{margin:0;font:900 56px/1 system-ui;letter-spacing:6px;font-style:italic}h1 em{color:#ff7a1a}.panel p{margin:0 0 6px;font-size:11px;letter-spacing:3px;color:#aab}
 .mb{padding:10px 16px;background:#fff1;border-left:4px solid #ff7a1a;font-weight:700;border-radius:0 8px 8px 0}.mb.go{background:#ff7a1a;color:#111}.help{font-size:12px;line-height:1.6;color:#ccd}
+.ins{display:grid;grid-template-columns:90px 1fr 1fr;gap:12px;overflow:auto;font-size:12px}.ins svg{width:90px;height:165px}.row{display:grid;grid-template-columns:70px 1fr 34px;gap:5px;align-items:center;line-height:1.5}.row i{height:6px;background:#fff2;border-radius:3px}.row b{display:block;height:100%;border-radius:3px}.row em{font-style:normal;text-align:right}.ins p{margin:0 0 6px}
 .stick{position:fixed;width:100px;height:100px;margin:-50px;border-radius:50%;border:2px solid #fff5;pointer-events:none}.stick i{position:absolute;left:28px;top:28px;width:44px;height:44px;border-radius:50%;background:#ff7a1acc}
 </style></head><body><canvas id="c"></canvas><div id="vig" class="o"></div><div id="red" style="position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 30px #a00"></div><div id="info" class="o"></div><div id="wep" class="o"></div><div id="note" class="o"></div><div id="x" class="o">+</div><div id="hit" class="o">✕</div>
 <button data-a="menu" data-i="menu" style="left:8px;top:8px;width:42px;height:42px;padding:8px" title="Меню"></button>
 <button data-a="use" data-i="use" style="right:8px;top:8px" title="Сесть/Выйти"></button><button data-a="lock" data-i="lock" style="right:66px;top:8px" title="Замок"></button>
 <button data-a="alt" data-i="alt" style="right:122px;bottom:108px" title="Альт"></button><button data-a="reload" data-i="reload" style="right:110px;bottom:52px" title="Заряд"></button>
 <button data-a="drop" data-i="drop" style="right:178px;bottom:64px" title="Бросить оружие"></button>
+<button data-a="inspect" data-i="inspect" style="right:124px;top:8px" title="Осмотр тела"></button>
 <button data-a="jump" data-i="jump" style="right:30px;bottom:170px" title="Прыжок / ручник"></button>
 <button id="fire" data-i="fire" title="Огонь"></button>
 <script>
@@ -143,7 +145,7 @@ const SKIN=[.85,.62,.48],PANTS=[.16,.18,.28];
 const BONES=[[1,2,.17,'torso'],[1,3,.07,'arm'],[3,4,.06,'arm',SKIN],[1,5,.07,'arm'],[5,6,.06,'arm',SKIN],[2,7,.09,'leg',PANTS],[7,8,.075,'leg',PANTS],[2,9,.09,'leg',PANTS],[9,10,.075,'leg',PANTS]];
 const MULT={head:2.5,torso:1,arm:.6,leg:.7};
 const LINKS=[...[[0,1],[1,2],[1,3],[3,4],[1,5],[5,6],[2,7],[7,8],[2,9],[9,10]].map(([a,b])=>[a,b,V.len(V.sub(POSE[a],POSE[b]))]),
- [0,2,.7,1],[1,4,.3,1],[1,6,.3,1],[2,8,.52,1],[2,10,.52,1],[7,9,.18,1],[8,10,.17,1],[3,5,.4,1],[1,7,.7,1],[1,9,.7,1],[0,3,.3,1],[0,5,.3,1]];
+ [0,2,.74,1],[1,4,.3,1],[1,6,.3,1],[2,8,.52,1],[2,10,.52,1],[7,9,.18,1],[8,10,.17,1],[3,5,.4,1],[1,7,.7,1],[1,9,.7,1],[0,3,.3,1],[0,5,.3,1]];
 class GoreDoll{
  constructor(pos){this.pts=POSE.map((q,i)=>new Pt(V.add(pos,q),i===0?.16:i<3?.15:.09));
   this.shirt=[Math.random()*.6+.1,Math.random()*.5+.1,Math.random()*.6+.15];
@@ -163,6 +165,7 @@ class GoreDoll{
   if(this.down>0)this.job=null;
   if(!this.frozen)this.bleedFx(dt,player);
   npcThink(this,dt,player);
+  this.bodyThink(dt,player);
   if(this.car){if(!this.frozen)this.autopilot(dt,player);return}
   if(this.frozen){for(const a of this.pts)a.o=[...a.p];return}
   this.stun-=dt;this.blind-=dt;this.down-=dt;
@@ -175,7 +178,7 @@ class GoreDoll{
    this.power=Math.min(1,this.power+dt*(this.fear>0?1.4:.7));if(this.stun<=0&&this.blind<=0&&this.power>.8&&this.act(dt,player)){}else if(this.fear>0&&this.fs&&this.stun<=0&&this.blind<=0){if(this.power>.8)this.panic(dt,player);if(this.car)return}else this.ai(dt,player);
    const gh=rayWorld([this.root[0],this.root[1]+.55,this.root[2]],[0,-1,0],40);if(!gh||gh.t>1.1)this.knock(1);else this.root[1]+=.55-gh.t;
    const c=Math.cos(this.yaw),s=Math.sin(this.yaw),k=.3*this.power*this.power,sw=Math.sin(this.phase)*this.walk;
-   POSE.forEach((q,i)=>{let[x,y,z]=q;
+   POSE.forEach((q,i)=>{if(this.cut?.pts.has(i))return;let[x,y,z]=q;
     if(i===7||i===8){z+=sw*(i===8?.32:.16);if(i===8)y+=Math.max(0,Math.cos(this.phase))*.09*this.walk}if(i===9||i===10){z-=sw*(i===10?.32:.16);if(i===10)y+=Math.max(0,-Math.cos(this.phase))*.09*this.walk}
     if(i===4||i===3){z-=sw*(i===4?.22:.08)}if(i===6||i===5){z+=sw*(i===6?.22:.08)}
     if(this.blind>0&&(i===4||i===6)){x*=.2;y=1.65;z=.22}
@@ -191,7 +194,7 @@ class GoreDoll{
    // потеря равновесия: таз увело далеко от опоры
    if(this.power>.9&&Math.hypot(pel[0]-this.root[0],pel[2]-this.root[2])>.65)this.knock(1.5);
   }else this.power=0;
-  for(let n=0;n<8;n++){if(this.pin)this.pts[this.pin.i].p=[...this.pin.p];solve(this.pts,LINKS);for(const a of this.pts)collide(a)}
+  for(let n=0;n<8;n++){if(this.pin)this.pts[this.pin.i].p=[...this.pin.p];solve(this.pts,this.links||LINKS);for(const a of this.pts)collide(a)}
   if(this.pin){this.pts[this.pin.i].p=[...this.pin.p];this.pin=null}
   for(const a of this.pts)if(a.hit>.2){FX.blood(a.p,[0,1,0],4);this.hp-=a.hit*30}}
  ai(dt,player){
@@ -226,7 +229,7 @@ SHIRTS=[[.75,.55,.12],[.07,.07,.09],[.72,.72,.74],[.09,.24,.5],[.48,.06,.08],[.1
 const pick1=a=>a[Math.random()*a.length|0];
 function makeLook(){return{skin:pick1(SKINS),hair:pick1(HAIRS),shirt:pick1(SHIRTS),pants:pick1(PANTSC),long:Math.random()<.45,style:Math.random()*6|0,jacket:Math.random()<.25,beard:Math.random()<.2,eye:pick1([[.12,.25,.45],[.2,.1,.04],[.1,.28,.14]]),build:.93+Math.random()*.14}}
 // восьмигранный брусок со срезанными углами: выглядит мягче, чем куб
-R.tube=function(a,b,side,w,d,c,w2=w,d2=d){const u=V.norm(V.sub(b,a));let s=V.norm(V.sub(side,V.mul(u,V.dot(side,u))));const f=V.cross(s,u),
+R.tube=function(a,b,side,w,d,c,w2=w,d2=d){const u=V.norm(V.sub(b,a));let sv=V.sub(side,V.mul(u,V.dot(side,u)));if(V.len(sv)<.25)sv=V.cross(u,Math.abs(u[1])<.8?[0,1,0]:[0,0,1]);const s=V.norm(sv),f=V.cross(s,u),
  ring=(o,w,d)=>[[.5,.26],[.26,.5],[-.26,.5],[-.5,.26],[-.5,-.26],[-.26,-.5],[.26,-.5],[.5,-.26]].map(([x,z])=>V.add(o,V.add(V.mul(s,x*w),V.mul(f,z*d)))),A=ring(a,w,d),B=ring(b,w2,d2);
  for(let i=0;i<8;i++){const j=(i+1)%8;let n=V.norm(V.cross(V.sub(A[j],A[i]),V.sub(B[i],A[i])));if(V.dot(n,V.sub(A[i],a))<0)n=V.mul(n,-1);this.quad(A[i],A[j],B[j],B[i],c,n)}
  for(const[o,q,n]of[[a,A,V.mul(u,-1)],[b,B,u]])for(let i=0;i<8;i++)for(const p of[o,q[i],q[(i+1)%8]])this.vert(p,n,c)};
@@ -248,7 +251,7 @@ GoreDoll.prototype.draw=function(){
   else R.tube(on(p[1],0,-.14,.106),on(p[1],0,.11,.098),r,.012,.01,dark);
   for(const s of[-1,1])R.tube(on(p[1],s*.015,.09,.1),on(p[1],s*.09,.145,.075),f,.01,.045,dark)}
  for(const[s,el,ha,kn,ft]of[[-1,3,4,7,8],[1,5,6,9,10]]){
-  const sh=on(p[1],s*.235*B,.065);
+  const cutA=this.cut?.pts.has(el),cutL=this.cut?.pts.has(kn),sh=cutA?V.add(p[el],V.mul(V.norm(V.sub(p[el],p[ha])),.26)):on(p[1],s*.235*B,.065);
   R.tube(sh,p[el],r,.125*B,.13,shirt,.09,.095);
   const wr=p[ha],d=V.norm(V.sub(wr,p[el])),cuff=V.add(p[el],V.mul(V.sub(wr,p[el]),.3));
   if(L.long){R.tube(p[el],wr,r,.092,.096,shirt,.068,.06);R.tube(V.add(wr,V.mul(d,-.035)),wr,r,.078,.07,dark)}
@@ -260,18 +263,18 @@ GoreDoll.prototype.draw=function(){
    const t0=V.add(wr,V.add(V.mul(d,.025),V.mul(f,.03))),t1=V.add(t0,V.add(V.mul(d,.04),V.mul(f,.028))),t2=V.add(t1,V.add(V.mul(d,.033),V.mul(inward,.008)));
    R.limb(t0,t1,f,.028,.028,skin,.023,.023);R.limb(t1,t2,f,.022,.022,skin,.017,.017)}
   else R.limb(h,V.add(h,V.mul(d,.07)),f,.08,.03,skin,.05,.02);
-  const hip=on(p[2],s*.082*B,-.04);
+  const hip=cutL?V.add(p[kn],V.mul(V.norm(V.sub(p[kn],p[ft])),.4)):on(p[2],s*.082*B,-.04);
   R.tube(hip,p[kn],r,.15*B,.165,pants,.108,.115);R.tube(p[kn],p[ft],r,.108,.115,pants,.088,.095);
   const heel=on(p[ft],0,-.035,-.065),toe=on(p[ft],0,-.045,.165);
   R.tube(on(p[ft],0,.04),on(p[ft],0,-.05),r,.098,.11,shoe,.105,.12);R.tube(heel,toe,r,.11,.085,shoe,.1,.055);
   if(near)R.tube(on(p[ft],0,-.078,-.07),on(p[ft],0,-.078,.17),r,.118,.022,tint([.32,.28,.24]),.108,.022)}
  // голова и шея
- const hu=V.norm(V.sub(p[0],p[1]));let hf=upright?[Math.sin(this.yaw+this.look),0,Math.cos(this.yaw+this.look)]:f;
+ const off=this.cut?.pts.has(0),hu=off?V.norm([Math.sin(this.yaw)*.9,.45,Math.cos(this.yaw)*.9]):V.norm(V.sub(p[0],p[1]));let hf=upright?[Math.sin(this.yaw+this.look),0,Math.cos(this.yaw+this.look)]:f;
  const hr=V.norm(V.cross(hu,hf));hf=V.cross(hr,hu);
  const at=(x,y,z=0)=>V.add(p[0],V.add(V.mul(hr,x),V.add(V.mul(hu,y),V.mul(hf,z)))),
   bx=(x,y,z,w,h,d,c)=>R.limb(at(x,y-h/2,z),at(x,y+h/2,z),hr,w,d,c),tb=(x,y0,y1,z,w0,d0,c,w1=w0,d1=d0)=>R.tube(at(x,y0,z),at(x,y1,z),hr,w0,d0,c,w1,d1);
  const face=tint(this.shock>0?[.55,.75,1]:this.blind>0?[.85,.32,.28]:L.skin),hair=tint(L.hair),shade=V.mul(face,.86),ink=[.03,.02,.02],scared=this.fear>0&&!this.dead,st=L.style;
- R.tube(on(p[1],0,.12,-.005),at(0,-.1,-.012),hr,.108,.108,shade,.09,.095);
+ if(!off){const a=on(p[1],0,.1,-.005),b=at(0,-.1,-.012);R.tube(a,b,hr,.112,.112,shade,.092,.097)}
  tb(0,-.145,-.075,.012,.135,.17,face,.215,.225);tb(0,-.075,.085,0,.215,.225,face,.232,.245);tb(0,.085,.14,0,.232,.245,face,.21,.22);
  for(const s of[-1,1]){tb(s*.12,-.035,.035,-.012,.032,.05,shade);bx(s*.133,0,-.008,.006,.035,.022,V.mul(face,.65))}
  // волосы: 0 ёжик, 1 пробор, 2 длинные, 3 кепка, 4 ирокез, 5 хвост
@@ -283,6 +286,7 @@ GoreDoll.prototype.draw=function(){
  if(st===4){for(let i=0;i<6;i++){const z=.09-i*.04;R.tube(at(0,.12,z),at(0,.235-Math.abs(i-2)*.012,z-.012),hr,.045,.04,hair,.02,.02)}for(const s of[-1,1])bx(s*.107,.07,-.04,.008,.08,.17,V.mul(hair,.7))}
  if(st===3){const cap=tint(L.shirt);tb(0,.085,.17,-.005,.252,.262,cap,.19,.2);R.tube(at(0,.098,.11),at(0,.085,.215),hr,.19,.018,cap,.15,.014);bx(0,.175,-.005,.03,.014,.03,dark);tb(0,-.03,.09,-.105,.22,.055,hair)}
  if(near){for(const s of[-1,1]){const x=s*.052;
+   if(this.faint>0&&!this.dead){bx(x,.015,.125,.046,.008,.008,ink);continue}
    if(this.dead){R.limb(at(x-.022,.036,.127),at(x+.022,-.004,.127),hf,.009,.006,ink);R.limb(at(x-.022,-.004,.127),at(x+.022,.036,.127),hf,.009,.006,ink);continue}
    const h=scared?.038:.022;bx(x,.015,.12,.046,h,.009,[.82,.8,.78]);bx(x,.015,.126,scared?.012:.019,Math.min(h,.022),.005,L.eye);bx(x,.015,.129,.008,.009,.003,ink);
    bx(x,.015+h/2+.004,.124,.054,.008,.012,shade);R.limb(at(x-s*.031,.055+(scared?.03:0),.124),at(x+s*.033,.058,.122),hu,.015,.012,V.mul(hair,.85))}
@@ -291,7 +295,7 @@ GoreDoll.prototype.draw=function(){
   else{bx(0,-.069,.123,.064,.01,.008,tint([.4,.15,.13]));bx(0,-.08,.122,.048,.011,.008,tint([.62,.3,.26]))}
   if(L.beard){const bc=V.mul(hair,.85);tb(0,-.15,-.095,.03,.15,.19,bc,.2,.22);bx(0,-.054,.127,.075,.012,.01,bc);for(const s of[-1,1])bx(s*.1,-.06,.045,.022,.09,.11,bc)}}
  if(L.kind)npcExtras(L,{at,on,p,hr,hu,hf,r,tint,near});
- for(const w of this.wounds)R.box(...V.add(p[w.part],w.off),.075,.075,.075,[.36,0,0])};
+ drawInside(this,p,on,r);drawGear(this,p,on,at,hr);drawWounds(this,p,at)};
 const M={k:[.07,.07,.08],g:[.23,.24,.27],s:[.62,.64,.68],w:[.5,.29,.13],t:[.66,.55,.36],o:[.25,.3,.16],r:[.75,.08,.06],c:[.1,.9,1],y:[.95,.75,.1],b:[.85,.88,.92]};
 // b: брусок [x,y,z,ширина,высота,длина,цвет,наклон]; c: цилиндр [x,y,z0,z1,радиус,цвет]
 const b=(...a)=>['b',...a],c=(...a)=>['c',...a];
@@ -618,10 +622,10 @@ Object.assign(GoreDoll.prototype,{
   if(this.crawling){this.walk=1;this.phase+=dt*6;if(this.fear>0)this.yaw=Math.atan2(-to[0],-to[2]);
    const d=[Math.sin(this.yaw),0,Math.cos(this.yaw)];if(rayWorld(V.add(this.root,[0,.25,0]),d,.9))this.yaw+=2;else this.root=V.add(this.root,V.mul(d,.35*dt));return true}
   if(this.gun)return this.useGun(dt,G,dist,face);
-  if(!this.noGun&&this.arms>20){let best=null,bd=this.fear>0?14:5;for(const g of G.guns){if(g.holder||(g.wanted&&g.wanted!==this&&!g.wanted.dead&&g.wanted.down<=0))continue;const l=V.len(V.sub(g.p,this.root));if(l<bd&&g.p[1]<this.root[1]+.8){bd=l;best=g}}
+  if(!this.noGun&&this.arms>20&&this.provoked){let best=null,bd=this.fear>0?14:5;for(const g of G.guns){if(g.holder||(g.wanted&&g.wanted!==this&&!g.wanted.dead&&g.wanted.down<=0))continue;const l=V.len(V.sub(g.p,this.root));if(l<bd&&g.p[1]<this.root[1]+.8){bd=l;best=g}}
    if(best){best.wanted=this;this.job='get';if(bd<.55){this.job='pick';this.walk=0;if((this.pickT=(this.pickT||0)+dt)>.6){this.pickT=0;this.gun=best;best.holder=this;best.wanted=null;this.st='aim';this.stT=0;this.clicks=0}}
      else this.go([best.p[0],this.root[1],best.p[2]],2.4,dt);return true}}
-  if(this.fear>0&&this.brave&&this.arms>35&&this.legs>30&&this.hp>35&&dist<16&&!G.driving&&Math.abs(to[1]-1.65)<1.2){
+  if(this.provoked&&this.fear>0&&this.brave&&this.arms>35&&this.legs>30&&this.hp>35&&dist<16&&!G.driving&&Math.abs(to[1]-1.65)<1.2){
    face();this.job='fight';this.yaw=Math.atan2(to[0],to[2]);
    if(dist>1.15)this.go([G.cam.pos[0],this.root[1],G.cam.pos[2]],2.6,dt);
    else{this.hitT=(this.hitT||0)+dt;this.job='punch';if(this.hitT>.75){this.hitT=0;this.side=!this.side;G.hurt(8);sfx(.09,.6,500)}}
@@ -661,7 +665,7 @@ Object.assign(GoreDoll.prototype,{
   return[x,y,z]},
  bleedFx(dt,G){const calm=!this.job||this.job==='inspect';this.clutching=!this.dead&&this.wounds.some(w=>w.t>0)&&this.arms>10&&calm&&this.fs!=='handle';
   const press=this.clutching?.3:1,pulse=Math.pow(Math.max(0,Math.sin(performance.now()*.008+this.yaw)),3);
-  for(const w of this.wounds){if(!(w.t>0))continue;w.t-=dt*(this.clutching?2:1);const q=V.add(this.pts[w.part].p,w.off),out=V.norm(V.add(V.sub(q,this.pts[w.part===0?1:2].p),[0,.25,0])),
+  for(const w of this.wounds){if(!(w.t>0))continue;w.t-=dt*(this.clutching?2:1);const S=woundAt(this,this.pts.map(a=>a.p),w),q=S.q,out=V.norm(V.add(S.n,[0,.25,0])),
     pow=w.power*press*(this.dead?.5:1)*Math.min(1,w.t/2)*(.55+pulse);
    let n=pow*dt*220*[0,.5,1,1.6][FX.gore];n=Math.floor(n+Math.random());
    for(let i=0;i<n;i++){const r=()=>(Math.random()-.5)*.35,sp=1.8+pow*2.4+Math.random()*.6;FX.drop(q,[out[0]*sp+r(),out[1]*sp+r()+1.1,out[2]*sp+r()])}}
@@ -672,22 +676,36 @@ Object.assign(GoreDoll.prototype,{
 // Типы NPC: внешность и характер. Добавить нового = добавить объект.
 const NPCS=[
 {id:'civil',name:'Обыватель'},
-{id:'police',name:'Полицейский',look:{shirt:[.05,.09,.24],pants:[.03,.05,.13],style:3,long:true,jacket:false,beard:false},brave:true,holster:'g17',ammo:17},
-{id:'soldier',name:'Солдат',look:{shirt:[.14,.2,.07],pants:[.1,.15,.06],style:0,long:true,jacket:false},brave:true,holster:'ak',ammo:30},
-{id:'prisoner',name:'Заключённый',look:{shirt:[.85,.28,.02],pants:[.85,.28,.02],style:0,long:false,jacket:false,beard:true},brave:true,angry:true},
+{id:'police',name:'Полицейский',armor:{torso:45},look:{shirt:[.05,.09,.24],pants:[.03,.05,.13],style:3,long:true,jacket:false,beard:false},brave:true,holster:'g17',ammo:17},
+{id:'soldier',name:'Солдат',armor:{torso:90,head:45},look:{shirt:[.14,.2,.07],pants:[.1,.15,.06],style:0,long:true,jacket:false},brave:true,holster:'ak',ammo:30},
+{id:'prisoner',name:'Заключённый',look:{shirt:[.85,.28,.02],pants:[.85,.28,.02],style:0,long:false,jacket:false,beard:true},brave:true},
 {id:'santa',name:'Санта',look:{skin:[.86,.62,.48],shirt:[.6,.02,.03],pants:[.55,.02,.03],hair:[.92,.92,.92],style:2,long:true,jacket:false,beard:true,build:1.25}},
-{id:'sin',name:'Божество греха',look:{skin:[.22,.02,.02],shirt:[.04,.01,.02],pants:[.03,.01,.02],hair:[.02,.01,.01],eye:[1.8,.9,0],style:0,long:false,jacket:false,beard:true,build:1.2},brave:true,angry:true,hp:450},
-{id:'good',name:'Божество добра',look:{skin:[.9,.72,.55],shirt:[.95,.93,.85],pants:[.92,.9,.8],hair:[.95,.75,.25],eye:[.3,1.2,1.8],style:2,long:true,jacket:false,beard:false},hp:450,heals:true}];
+{id:'sin',name:'Божество греха',look:{skin:[.22,.02,.02],shirt:[.04,.01,.02],pants:[.03,.01,.02],hair:[.02,.01,.01],eye:[1.8,.9,0],style:0,long:false,jacket:false,beard:true,build:1.2},brave:true,hp:450},
+{id:'good',name:'Божество добра',look:{skin:[.9,.72,.55],shirt:[.95,.93,.85],pants:[.92,.9,.8],hair:[.95,.75,.25],eye:[.3,1.2,1.8],style:2,long:true,jacket:false,beard:false},hp:450,heals:true},
+{id:'cyborg',name:'Киборг',look:{shirt:[.13,.14,.17],pants:[.08,.09,.11],style:4,hair:[.1,.8,.9],long:false,jacket:true},implants:['steelarm','cybereye','cyberheart'],brave:true,hp:160},
+{id:'doctor',name:'Врач',look:{shirt:[.85,.88,.9],pants:[.25,.4,.5],style:1,long:true,jacket:true},heals:true},
+{id:'fire',name:'Пожарный',look:{shirt:[.45,.3,.02],pants:[.2,.14,.02],style:0,long:true,jacket:false},armor:{torso:30,head:35},brave:true},
+{id:'chef',name:'Повар',look:{shirt:[.9,.9,.9],pants:[.12,.12,.14],style:0,long:true,build:1.18}},
+{id:'clown',name:'Клоун',look:{skin:[.95,.93,.92],shirt:[.9,.1,.45],pants:[.1,.55,.8],hair:[.1,.8,.2],style:1,long:true,jacket:false,beard:false}},
+{id:'ninja',name:'Ниндзя',look:{shirt:[.02,.02,.025],pants:[.02,.02,.025],style:0,long:true,jacket:false,beard:false,build:.9},brave:true,hp:130},
+{id:'bandit',name:'Бандит',look:{shirt:[.1,.1,.11],pants:[.1,.13,.2],style:0,long:true,jacket:true},brave:true,holster:'uzi',ammo:32},
+{id:'zombie',name:'Зомби',look:{skin:[.3,.44,.24],shirt:[.16,.17,.14],pants:[.12,.1,.09],eye:[1.6,.2,.1],style:1,long:false,jacket:false},brave:true,hp:180},
+{id:'boss',name:'Бизнесмен',look:{shirt:[.07,.08,.11],pants:[.07,.08,.11],style:1,long:true,jacket:true,beard:false,build:1.1}}];
 function spawnNPC(id,pos){const t=NPCS.find(n=>n.id===id)||NPCS[0],d=new GoreDoll(pos);
  Object.assign(d.look_,t.look,{kind:t.id});Object.assign(d,{type:t,hp:t.hp||d.hp,legs:t.hp?200:d.legs,arms:t.hp?200:d.arms});if(t.brave)d.brave=true;return d}
 // вызывается каждый шаг для живой куклы
 function npcThink(d,dt,G){const t=d.type;if(!t||d.dead||d.frozen||d.car)return;
- if(t.angry){d.fear=Math.max(d.fear,3);d.fs??='flee'}
- if(t.holster&&d.fear>0&&!d.gun&&!d.noGun&&d.down<=0){const g=newGun(t.holster,d.pts[6].p,t.ammo);g.holder=d;d.gun=g;G.guns.push(g);d.st='aim';d.stT=0;d.clicks=0}
+ if(t.holster&&d.provoked&&d.fear>0&&!d.gun&&!d.noGun&&d.down<=0){const g=newGun(t.holster,d.pts[6].p,t.ammo);g.holder=d;d.gun=g;G.guns.push(g);d.st='aim';d.stT=0;d.clicks=0}
  if(t.heals){for(const o of G.dolls)if(o!==d&&!o.dead&&V.len(V.sub(o.root,d.root))<6){o.hp=Math.min(o.type?.hp||100,o.hp+dt*12);o.bleed=0;for(const w of o.wounds)w.t=0}
   if(V.len(V.sub(G.cam.pos,d.root))<6)G.hp=Math.min(100,G.hp+dt*20);d.hp=Math.min(t.hp,d.hp+dt*10);if(Math.random()<dt*5)FX.puff([d.root[0]+Math.random()-.5,d.root[1]+.4+Math.random(),d.root[2]+Math.random()-.5],[0,.7,0],[1.6,1.4,.4],1,.035)}}
 // шапки, рога, нимб и прочее
 function npcExtras(L,{at,on,p,hr,hu,hf,r,tint,near}){const k=L.kind,t=(x,y0,y1,z,w,c,w1=w)=>R.tube(at(x,y0,z),at(x,y1,z),hr,w,w,c,w1,w1);
+ if(k==='fire'){t(0,.08,.14,0,.31,tint([.7,.05,.02]));t(0,.14,.2,0,.28,tint([.7,.05,.02]),.12);for(const y of[-.1,-.22])R.tube(on(p[1],0,y),on(p[1],0,y+.025),r,.36,.215,[1.5,1.4,.3])}
+ if(k==='chef'){t(0,.12,.24,-.01,.24,tint([.95,.95,.95]));t(0,.24,.32,-.01,.3,tint([.95,.95,.95]),.24)}
+ if(k==='clown'&&near){R.box(...at(0,-.028,.168),.05,.05,.05,[1.4,.03,.03]);for(const s of[-1,1])t(s*.14,.03,.13,-.03,.1,tint([.1,.75,.2]),.07)}
+ if(k==='ninja'){t(0,-.135,-.015,.01,.24,tint([.02,.02,.025]),.245);t(0,.06,.115,0,.252,tint([.5,.02,.02]))}
+ if(k==='bandit')t(0,-.14,-.02,.012,.238,tint([.4,.03,.03]),.24)
+ if(k==='doctor'&&near){for(const[w,h]of[[.07,.022],[.022,.07]])R.box(...on(p[1],-.1,.03,.125),w,h,.01,[1.2,.05,.05])}
  if(k==='police'){R.box(...at(0,.165,.135),.05,.04,.012,tint([1,.8,.2]));if(near)R.box(...on(p[1],-.11,.05,.115),.055,.065,.012,tint([1,.8,.2]))}
  if(k==='soldier'){t(0,.07,.13,-.005,.3,tint([.1,.15,.05]),.29);t(0,.13,.2,-.005,.29,tint([.1,.15,.05]),.14)}
  if(k==='santa'){const red=tint([.65,.02,.03]),w=tint([.95,.95,.95]);t(0,.11,.17,0,.28,w);R.tube(at(0,.16,0),at(.05,.33,-.06),hr,.23,.23,red,.06,.06);R.box(...at(.07,.34,-.08),.08,.08,.08,w);
@@ -703,6 +721,7 @@ function npcIcon(t){const L={skin:[.87,.65,.5],shirt:[.8,.6,.2],hair:[.25,.14,.0
  if(t.id==='police')s+=rc(9,3,22,8,'#14204a')+rc(18,4,4,4,'#fc3');if(t.id==='soldier')s+=rc(8,3,24,9,'#35451c');
  if(t.id==='santa')s+='<path d="M9 9L22-4l9 13z" fill="#c11"/>'+rc(8,7,24,5,'#fff');if(t.id==='sin')s+='<path d="M11 9L4-3l13 10zM29 9l7-12-13 10z" fill="#c21"/>';
  if(t.id==='good')s+='<ellipse cx="20" cy="1" rx="12" ry="3" fill="none" stroke="#fd3" stroke-width="2.5"/>';
+ const hat={fire:'#b21',chef:'#fff',ninja:'#111',cyborg:'#3cd',clown:'#2a4',zombie:'#353'}[t.id];if(hat)s+=rc(9,3,22,7,hat);if(t.id==='ninja'||t.id==='bandit')s+=rc(11,21,18,8,t.id==='ninja'?'#111':'#922');
  return`<svg viewBox="0 -6 40 48">${s}</svg>`}
 // RCV4: захват, импульс, удаление, заморозка, спавн.
 const RCV4={modes:[['grab','Захват'],['push','Импульс'],['delete','Удалить'],['freeze','Заморозка'],['doll','Спавн GoreDoll'],['crate','Ящик'],['barrel','Бочка'],['block','Блок'],['zhiga','Жигули'],['pit','Питбайк'],['gun','Ствол: полный'],['gun1','Ствол: 1 патрон'],['gun0','Ствол: пустой']],
@@ -783,7 +802,7 @@ explode(p,r,dmg,imp){this.flash=1.5;this.flashAt=p;this.shake=Math.max(this.shak
  for(const o of[...this.props]){if(!this.props.includes(o))continue;const to=V.sub(o.center(),p),l=V.len(to);if(l<r&&!o.frozen){for(const a of o.pts)a.push(V.mul(V.norm(V.add(to,[0,1,0])),imp*(1-l/r)));o.hp-=dmg*(1-l/r);if(o.hp<=0){this.remove(o);if(o.d.boom)this.explode(o.center(),o.d.boom,120,16)}}}},
 scare(p,r){for(const d of this.dolls)if(!d.frozen&&V.len(V.sub(d.pts[1].p,p))<r)d.scare()},
 hurt(d){this.hp-=d;this.hurtT=4;this.shake=Math.max(this.shake,.18);this.red=1;
- if(this.hp<=0){const m=MAPS[this.map];this.hp=100;if(this.driving){this.driving.driver=null;this.driving=null}this.cam.pos=V.add(m.spawn,[0,1.65,0]);this.vy=0;this.note='Тебя вырубили';this.noteT=3;for(const q of this.dolls){q.fear=0;q.fs=null}}},
+ if(this.hp<=0){const m=MAPS[this.map];this.hp=100;if(this.driving){this.driving.driver=null;this.driving=null}this.cam.pos=V.add(m.spawn,[0,1.65,0]);this.vy=0;this.note='Тебя вырубили';this.noteT=3;for(const q of this.dolls){q.fear=0;q.fs=null;q.provoked=false;if(q.gun)q.dropGun(this)}}},
 dropWeapon(){const w=ARSENAL.w;if(this.driving||!w||!GUNS[w.id]||!gunData(w.id))return;const d=this.dir();this.guns.push(newGun(w.id,this.muzzle(),ARSENAL.rounds(),V.add(V.mul(d,4),[0,1.5,0])));if(this.guns.length>12)this.guns.shift();ARSENAL.ammo[w.id]=w.mag;ARSENAL.cat=1;ARSENAL.idx[1]=0;ARSENAL.rel=0},
 items(dt){this.red=Math.max(0,(this.red||0)-dt*2);if((this.hurtT-=dt)<0)this.hp=Math.min(100,this.hp+dt*10);$('red').style.opacity=Math.min(.85,this.red*.5+(100-this.hp)/130);
  for(const g of this.guns){if(g.holder)continue;g.v[1]-=W.grav*dt;const s=V.len(g.v)*dt,h=s>0&&rayWorld(g.p,V.norm(g.v),s+.04);if(h){g.v=V.mul(g.v,.2);if(h.n[1]>0){g.v=[g.v[0],0,g.v[2]];g.p[1]+=Math.max(0,.04-h.t*Math.abs(g.v[1]))}else{g.v[0]*=-1;g.v[2]*=-1}}else g.p=V.add(g.p,V.mul(g.v,dt));if(g.p[1]<-20)g.p=[0,1,0]}},
@@ -857,12 +876,86 @@ frame(t){const real=Math.min(.1,(t-(this.last||t))/1000);this.last=t;this.fps=(t
  if(this.paused){}else if(this.hitstop>0)this.hitstop-=real;else{this.acc=Math.min((this.acc||0)+real,.05);while(this.acc>=1/60){this.step(1/60);this.acc-=1/60}}
  this.shake=Math.max(0,this.shake-real*1.5);this.kick*=Math.pow(.002,real);this.flash=Math.max(0,this.flash-real*12);this.swing=Math.max(0,this.swing-real*5);
  this.render();this.hud();requestAnimationFrame(t=>this.frame(t))}};
+// Тело: раны, отрыв конечностей, органы, броня, импланты, кровопотеря и обмороки.
+const LIMBS={head:{pts:[0],root:0,name:'Голова'},la:{pts:[3,4],root:3,name:'Левая рука'},ra:{pts:[5,6],root:5,name:'Правая рука'},ll:{pts:[7,8],root:7,name:'Левая нога'},rl:{pts:[9,10],root:9,name:'Правая нога'}};
+const limbOf=i=>Object.keys(LIMBS).find(k=>LIMBS[k].pts.includes(i))||'torso';
+const ORGANS={brain:'Мозг',heart:'Сердце',lungs:'Лёгкие',liver:'Печень',stomach:'Желудок',guts:'Кишечник'};
+{const P=GoreDoll.prototype,baseDamage=P.damage;
+ P.initBody=function(){if(this.body)return;const t=this.type||{};this.body=1;Object.assign(this,{blood:100,faint:0,cut:{keys:new Set(),pts:new Set()},links:null,opened:false,limb:{},
+  org:Object.fromEntries(Object.keys(ORGANS).map(k=>[k,100])),armor:{torso:t.armor?.torso||0,head:t.armor?.head||0},implants:[...(t.implants||[])]})};
+ P.sever=function(k,dir,G){const L=LIMBS[k];if(this.cut.keys.has(k))return;if(k==='ra'&&this.implants.includes('steelarm'))return;
+  this.cut.keys.add(k);L.pts.forEach(i=>this.cut.pts.add(i));this.links=LINKS.filter(([a,b])=>L.pts.includes(a)===L.pts.includes(b));
+  const q=this.pts[L.root].p;for(const i of L.pts)this.pts[i].push(V.add(V.mul(dir,3),[0,2,0]));FX.blood(q,[0,1,0],50);
+  const stump=k==='head'?1:k[1]==='a'?1:2;this.wounds.push({part:stump,off:V.sub(q,this.pts[stump].p),t:14,power:1.6,stump:true});
+  if(k==='head'){this.org.brain=0;this.hp=0;this.knock(999)}
+  else if(k[1]==='l'){this.legs=Math.min(this.legs,0);this.knock(2)}
+  else{this.arms-=40;if(k==='ra'){this.noGun=true;if(G)this.dropGun(G)}}
+  this.hp-=25};
+ P.damage=function(part,dmg,point,dir,impulse,bloodN){this.initBody();const k=limbOf(part);
+  // броня и бронепластины-импланты гасят урон и изнашиваются
+  const ak=k==='head'?'head':k==='torso'?'torso':null;
+  if(ak&&this.armor[ak]>0){const soak=Math.min(this.armor[ak],dmg*.8);this.armor[ak]-=soak;dmg-=soak;bloodN=bloodN*.2|0;FX.puff(point,[0,.8,0],[2,1.6,.6],.2,.04);if(dmg<6){this.scare();this.provoked=true;return}}
+  this.provoked=true;
+  baseDamage.call(this,part,dmg,point,dir,impulse,bloodN);
+  if(bloodN>0){this.limb[k]=(this.limb[k]||0)+dmg;
+   const sharp=bloodN>=25&&dmg>=44;
+   if(LIMBS[k]&&(k==='head'?(this.limb[k]>=130||(sharp&&dmg>=55)):(sharp||this.limb[k]>=95)))this.sever(k,dir);
+   if(k==='torso'){const pool=part===1?['heart','lungs','lungs','liver']:['liver','stomach','guts','guts'],o=pool[Math.random()*pool.length|0];
+    this.org[o]=Math.max(0,this.org[o]-dmg*(.6+Math.random()));if((this.limb[k]>=140||(sharp&&this.limb[k]>=60))&&!this.opened){this.opened=true;FX.blood(point,dir,40)}}
+   if(k==='head'){this.org.brain=Math.max(0,this.org.brain-dmg*.7);if(!this.dead&&(dmg>=10)&&Math.random()<.35)this.faint=Math.max(this.faint,4+Math.random()*4)}}
+  if(impulse>=12&&k==='head'&&!this.dead)this.faint=Math.max(this.faint,7)};
+ P.bodyThink=function(dt,G){this.initBody();
+  const open=this.wounds.filter(w=>w.t>0).length;
+  if(!this.dead){this.blood=Math.max(0,Math.min(100,this.blood-dt*(Math.min(5,open)*(this.clutching?.35:1)*.9+(this.org.liver<30?1:0))+(open?0:dt*.8)));
+   if(this.org.heart<=0&&this.implants.includes('cyberheart')){this.org.heart=60;this.implants.splice(this.implants.indexOf('cyberheart'),1);this.faint=3;FX.puff(this.pts[1].p,[0,1,0],[.3,1.5,2],.6,.15)}
+   if(this.org.heart<=0||this.org.brain<=0||this.blood<=8){this.hp=0;this.knock(999)}
+   else if((this.blood<45||this.org.lungs<25||this.hp<18)&&!this.hadFaint){this.hadFaint=true;this.faint=7}}
+  if(this.faint>0&&!this.dead){this.faint-=dt;this.knock(.6);this.job=null}}}
+// ── вид ран ──
+function woundAt(d,p,w){const rad=w.part===0?.128:w.part<3?.115:.066,ax=w.part===0?[0,1,0]:V.norm(w.part<3?V.sub(p[1],p[2]):V.sub(p[w.part],p[w.part%2?w.part+1:w.part-1]));
+ let o=V.sub(w.off,V.mul(ax,V.dot(w.off,ax)));if(V.len(o)<.01)o=[Math.sin(d.yaw),0,Math.cos(d.yaw)];
+ const n=V.norm(o),h=Math.max(-.14,Math.min(.14,V.dot(w.off,ax)));return{n,ax,q:V.add(p[w.part],V.add(V.mul(ax,h),V.mul(n,w.stump?rad*.9:rad+.004)))}}
+function blob(c,n,r,col,seed){const t=V.norm(V.cross(n,Math.abs(n[1])>.9?[1,0,0]:[0,1,0])),b=V.cross(n,t),k=[];
+ for(let i=0;i<9;i++){const a=i*.698,m=r*(.65+.6*Math.abs(Math.sin(seed*9+i*2.1)));k.push(V.add(c,V.add(V.mul(t,Math.cos(a)*m),V.mul(b,Math.sin(a)*m))))}
+ for(let i=0;i<9;i++){R.vert(c,n,col);R.vert(k[i],n,col);R.vert(k[(i+1)%9],n,col)}}
+function drawWounds(d,p,at){let i=0;for(const w of d.wounds){i++;const{q,n,ax}=woundAt(d,p,w),age=Math.min(1,(6-Math.min(6,w.t))/4+.25);
+  if(w.stump){R.cyl(V.sub(q,V.mul(n,.04)),V.add(q,V.mul(n,.012)),w.part===1?.062:.075,[.34,.01,.01],9);R.cyl(q,V.add(q,V.mul(n,.05)),.022,[.92,.88,.78],6);continue}
+  blob(q,n,.032+age*.018,[.3,0,.005],i);blob(V.add(q,V.mul(n,.003)),n,.015,[.06,0,0],i+3);
+  const down=V.mul(ax,-1),e=V.add(q,V.add(V.mul(down,.05+age*.17),V.mul(n,.002))),s=V.norm(V.cross(n,ax));
+  R.quad(V.add(q,V.mul(s,.012)),V.add(e,V.mul(s,.004)),V.sub(e,V.mul(s,.004)),V.sub(q,V.mul(s,.012)),[.36,0,.01],n)}}
+// вскрытое туловище: рёбра и органы
+function drawInside(d,p,on,r){if(!d.opened)return;const c=(x,y,z=.112)=>on(p[1],x,y,z);
+ R.tube(c(0,-.31,.096),c(0,.03,.108),r,.2,.012,[.17,0,0],.26,.012);
+ for(let i=0;i<3;i++)for(const s of[-1,1])R.limb(c(s*.015,-.02-i*.05,.122),c(s*.12,-.04-i*.05,.108),[0,1,0],.016,.016,[.9,.85,.74]);
+ for(const s of[-1,1])R.tube(c(s*.055,-.13,.108),c(s*.05,-.02,.11),r,.06,.025,d.org.lungs>25?[.78,.4,.42]:[.35,.1,.12],.04,.02);
+ R.tube(c(.015,-.12,.128),c(0,-.07,.128),r,.05,.035,[.5,.02,.04],.062,.035);R.tube(c(-.055,-.19,.12),c(-.04,-.15,.12),r,.09,.03,[.3,.06,.04],.07,.03);
+ const hang=d.org.guts<40?6:4;for(let i=0;i<hang;i++){const y=-.2-i*.024,x=(i%2?.06:-.06);R.limb(c(x,y,.125),c(-x,y-.015,.128),[0,1,0],.027,.027,[.85,.45,.48])}
+ if(d.org.guts<40){let a=c(.02,-.3,.13);for(let i=1;i<5;i++){const b=V.add(a,[Math.sin(i*2.3+d.yaw)*.04,-.07,Math.cos(i*1.7)*.03]);R.limb(a,b,r,.03,.03,[.82,.4,.44]);a=b}}}
+// броня и импланты
+function drawGear(d,p,on,at,r){if(!d.body)return;
+ if(d.armor.torso>0){const v=[.12,.14,.11],m=[.2,.22,.18];R.tube(on(p[1],0,-.2),on(p[1],0,.07),r,.37,.25,v,.47,.25);for(const s of[-1,1]){R.limb(on(p[1],s*.13,.07),on(p[1],s*.1,.16),r,.07,.23,v);R.limb(on(p[1],s*.09,-.17,.13),on(p[1],s*.09,-.08,.132),r,.09,.035,m)}R.limb(on(p[1],0,-.05,.129),on(p[1],0,.04,.129),r,.2,.016,m)}
+ if(d.armor.head>0){const c=[.13,.16,.11],t=(y0,y1,w0,w1)=>R.tube(at(0,y0,-.008),at(0,y1,-.008),r,w0,w0,c,w1,w1);t(.07,.13,.3,.29);t(.13,.2,.29,.14)}
+ if(d.implants.includes('steelarm')&&!d.cut.keys.has('ra')){const a=p[5],b=p[6];R.tube(a,b,r,.108,.11,[.55,.58,.64],.08,.075);for(const t of[.25,.6]){const q=V.add(a,V.mul(V.sub(b,a),t));R.tube(q,V.add(q,V.mul(V.norm(V.sub(b,a)),.025)),r,.12,.12,[.2,1.4,2],.115,.115)}}
+ if(d.implants.includes('cybereye')&&!d.dead){R.limb(at(.052,.015,.125),at(.052,.015,.14),at(1,0,0),.05,.035,[.2,.2,.23]);R.limb(at(.052,.015,.138),at(.052,.015,.144),at(1,0,0),.016,.016,[2.5,.15,.1])}
+ if(d.implants.includes('cyberheart'))R.limb(on(p[1],.07,-.07,.108),on(p[1],.07,-.035,.108),r,.035,.012,[.2,1.6,2.2])}
+// ── осмотр тела ──
+(()=>{const box=document.createElement('div');box.className='sheet';box.hidden=true;document.body.appendChild(box);
+ const col=v=>v>=75?'#4c6':v>=35?'#eb3':v>0?'#e53':'#511';
+ G.inspect=()=>{const h=G.pick(G.eye(),G.dir(),14),d=h.obj;if(!(d instanceof GoreDoll)){G.note='Наведи прицел на NPC';G.noteT=2;return}d.initBody();
+  const limb=k=>d.cut.keys.has(k)?0:Math.max(1,100-(d.limb[k]||0)),rc=(k,x,y,w,ht)=>`<rect x="${x}" y="${y}" width="${w}" height="${ht}" rx="4" fill="${d.cut.keys.has(k)?'none':col(limb(k))}" stroke="${col(limb(k))}" stroke-dasharray="${d.cut.keys.has(k)?4:0}"/>`;
+  const row=(n,v)=>`<div class="row"><span>${n}</span><i><b style="width:${v}%;background:${col(v)}"></b></i><em>${Math.round(v)}%</em></div>`;
+  const imp={steelarm:'Стальная рука',cybereye:'Кибер-глаз',cyberheart:'Кибер-сердце'};
+  const state=d.dead?'Мёртв':d.faint>0?'Без сознания':d.down>0?'Лежит':d.fear>0?'Напуган':'Спокоен';
+  box.innerHTML=`<div class="tabs"><b>Осмотр: ${d.type?.name||'Обыватель'} · ${state}</b><div class="tab x">✕</div></div><div class="ins"><svg viewBox="0 0 120 220">${rc('head',44,4,32,34)}${rc('torso',36,42,48,74)}${rc('ra',14,44,18,76)}${rc('la',88,44,18,76)}${rc('rl',38,120,20,94)}${rc('ll',62,120,20,94)}</svg>
+  <div>${row('Здоровье',Math.max(0,d.hp/(d.type?.hp||100)*100))}${row('Кровь',d.blood)}${Object.entries(ORGANS).map(([k,n])=>row(n,d.org[k])).join('')}</div>
+  <div><p>Раны: ${d.wounds.length}</p><p>Броня: торс ${d.armor.torso|0}, голова ${d.armor.head|0}</p><p>Импланты: ${d.implants.map(i=>imp[i]).join(', ')||'нет'}</p><p>Потеряно: ${[...d.cut.keys].map(k=>LIMBS[k].name).join(', ')||'ничего'}</p></div></div>`;
+  box.hidden=false;G.paused=true;G.firing=false;box.querySelector('.x').onclick=()=>{box.hidden=true;G.paused=false}}})();
 (()=>{const cv=$('c');
 const look=(dx,dy,s)=>{s*=G.sens;G.cam.yaw-=dx*s;G.cam.pitch=Math.max(-1.5,Math.min(1.5,G.cam.pitch-dy*s))};
 const fire=v=>{G.firing=v;if(!v)ARSENAL.latched=false};
-const acts={reload:()=>ARSENAL.reload(),mode:()=>G.openArsenal(0),menu:()=>G.openMenu(),map:()=>G.load(G.map+1),gore:()=>{FX.gore=(FX.gore+1)%4;if(!FX.gore)FX.decals.clear()},jump:()=>G.jump=true,drop:()=>G.dropWeapon(),use:()=>G.use(),lock:()=>G.lock(),alt:()=>{if(ARSENAL.cat===0)RCV4.alt(G);else G.aim=!G.aim}};
+const acts={reload:()=>ARSENAL.reload(),mode:()=>G.openArsenal(0),menu:()=>G.openMenu(),map:()=>G.load(G.map+1),gore:()=>{FX.gore=(FX.gore+1)%4;if(!FX.gore)FX.decals.clear()},jump:()=>G.jump=true,inspect:()=>G.inspect(),drop:()=>G.dropWeapon(),use:()=>G.use(),lock:()=>G.lock(),alt:()=>{if(ARSENAL.cat===0)RCV4.alt(G);else G.aim=!G.aim}};
 addEventListener('keydown',e=>{if(G.paused)return;G.keys[e.code]=true;if(e.repeat)return;const n=+e.key;if(n>=1&&n<=5)ARSENAL.select(n-1);
- const a={KeyR:'reload',KeyQ:'mode',KeyM:'map',KeyG:'gore',KeyE:'use',KeyT:'drop',KeyL:'lock'}[e.code];if(a)acts[a]()});
+ const a={KeyR:'reload',KeyQ:'mode',KeyM:'map',KeyG:'gore',KeyE:'use',KeyI:'inspect',KeyT:'drop',KeyL:'lock'}[e.code];if(a)acts[a]()});
 addEventListener('keyup',e=>G.keys[e.code]=false);
 cv.addEventListener('mousedown',e=>{if(G.touch)return;if(!document.pointerLockElement){cv.requestPointerLock?.();return}e.button===2?acts.alt():fire(true)});
 addEventListener('mouseup',()=>{if(!G.touch)fire(false)});
@@ -934,7 +1027,7 @@ cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches)if(id===nul
 cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===id){const x=t.clientX-sx,y=t.clientY-sy,k=Math.min(1,50/(Math.hypot(x,y)||1));knob.style.transform=`translate(${x*k}px,${y*k}px)`}});
 for(const n of['touchend','touchcancel'])cv.addEventListener(n,e=>{for(const t of e.changedTouches)if(t.identifier===id){id=null;stick.hidden=true}});
 // иконки кнопок
-const I={drop:'<path d="M10 3h4v8h4l-6 7-6-7h4zM5 19h14v2H5z"/>',menu:'<path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>',use:'<path d="M5 11l2-5h10l2 5v7h-2v-2H7v2H5zm3-3l-1 3h10l-1-3z"/>',lock:'<path d="M7 10V7a5 5 0 0110 0v3h1v10H6V10zm2 0h6V7a3 3 0 00-6 0z"/>',
+const I={inspect:'<path d="M10 3a7 7 0 105 12l5 6 2-2-6-5A7 7 0 0010 3zm0 2a5 5 0 110 10 5 5 0 010-10z"/>',drop:'<path d="M10 3h4v8h4l-6 7-6-7h4zM5 19h14v2H5z"/>',menu:'<path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>',use:'<path d="M5 11l2-5h10l2 5v7h-2v-2H7v2H5zm3-3l-1 3h10l-1-3z"/>',lock:'<path d="M7 10V7a5 5 0 0110 0v3h1v10H6V10zm2 0h6V7a3 3 0 00-6 0z"/>',
 jump:'<path d="M12 3l7 8h-4v6H9v-6H5zM6 19h12v2H6z"/>',alt:'<path d="M11 2h2v5h-2zm0 15h2v5h-2zM2 11h5v2H2zm15 0h5v2h-5zM10 10h4v4h-4z"/>',reload:'<path d="M12 5a7 7 0 107 7h-2a5 5 0 11-5-5v3l5-4-5-4z"/>',fire:'<path d="M13 2c1 5 6 7 6 13a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 1-8 3-10z"/>'};
 document.querySelectorAll('[data-i]').forEach(b=>b.innerHTML=svg(I[b.dataset.i]));
 })();

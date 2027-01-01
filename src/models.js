@@ -11,7 +11,7 @@ SHIRTS=[[.75,.55,.12],[.07,.07,.09],[.72,.72,.74],[.09,.24,.5],[.48,.06,.08],[.1
 const pick1=a=>a[Math.random()*a.length|0];
 function makeLook(){return{skin:pick1(SKINS),hair:pick1(HAIRS),shirt:pick1(SHIRTS),pants:pick1(PANTSC),long:Math.random()<.45,style:Math.random()*6|0,jacket:Math.random()<.25,beard:Math.random()<.2,eye:pick1([[.12,.25,.45],[.2,.1,.04],[.1,.28,.14]]),build:.93+Math.random()*.14}}
 // восьмигранный брусок со срезанными углами: выглядит мягче, чем куб
-R.tube=function(a,b,side,w,d,c,w2=w,d2=d){const u=V.norm(V.sub(b,a));let s=V.norm(V.sub(side,V.mul(u,V.dot(side,u))));const f=V.cross(s,u),
+R.tube=function(a,b,side,w,d,c,w2=w,d2=d){const u=V.norm(V.sub(b,a));let sv=V.sub(side,V.mul(u,V.dot(side,u)));if(V.len(sv)<.25)sv=V.cross(u,Math.abs(u[1])<.8?[0,1,0]:[0,0,1]);const s=V.norm(sv),f=V.cross(s,u),
  ring=(o,w,d)=>[[.5,.26],[.26,.5],[-.26,.5],[-.5,.26],[-.5,-.26],[-.26,-.5],[.26,-.5],[.5,-.26]].map(([x,z])=>V.add(o,V.add(V.mul(s,x*w),V.mul(f,z*d)))),A=ring(a,w,d),B=ring(b,w2,d2);
  for(let i=0;i<8;i++){const j=(i+1)%8;let n=V.norm(V.cross(V.sub(A[j],A[i]),V.sub(B[i],A[i])));if(V.dot(n,V.sub(A[i],a))<0)n=V.mul(n,-1);this.quad(A[i],A[j],B[j],B[i],c,n)}
  for(const[o,q,n]of[[a,A,V.mul(u,-1)],[b,B,u]])for(let i=0;i<8;i++)for(const p of[o,q[i],q[(i+1)%8]])this.vert(p,n,c)};
@@ -33,7 +33,7 @@ GoreDoll.prototype.draw=function(){
   else R.tube(on(p[1],0,-.14,.106),on(p[1],0,.11,.098),r,.012,.01,dark);
   for(const s of[-1,1])R.tube(on(p[1],s*.015,.09,.1),on(p[1],s*.09,.145,.075),f,.01,.045,dark)}
  for(const[s,el,ha,kn,ft]of[[-1,3,4,7,8],[1,5,6,9,10]]){
-  const sh=on(p[1],s*.235*B,.065);
+  const cutA=this.cut?.pts.has(el),cutL=this.cut?.pts.has(kn),sh=cutA?V.add(p[el],V.mul(V.norm(V.sub(p[el],p[ha])),.26)):on(p[1],s*.235*B,.065);
   R.tube(sh,p[el],r,.125*B,.13,shirt,.09,.095);
   const wr=p[ha],d=V.norm(V.sub(wr,p[el])),cuff=V.add(p[el],V.mul(V.sub(wr,p[el]),.3));
   if(L.long){R.tube(p[el],wr,r,.092,.096,shirt,.068,.06);R.tube(V.add(wr,V.mul(d,-.035)),wr,r,.078,.07,dark)}
@@ -45,18 +45,18 @@ GoreDoll.prototype.draw=function(){
    const t0=V.add(wr,V.add(V.mul(d,.025),V.mul(f,.03))),t1=V.add(t0,V.add(V.mul(d,.04),V.mul(f,.028))),t2=V.add(t1,V.add(V.mul(d,.033),V.mul(inward,.008)));
    R.limb(t0,t1,f,.028,.028,skin,.023,.023);R.limb(t1,t2,f,.022,.022,skin,.017,.017)}
   else R.limb(h,V.add(h,V.mul(d,.07)),f,.08,.03,skin,.05,.02);
-  const hip=on(p[2],s*.082*B,-.04);
+  const hip=cutL?V.add(p[kn],V.mul(V.norm(V.sub(p[kn],p[ft])),.4)):on(p[2],s*.082*B,-.04);
   R.tube(hip,p[kn],r,.15*B,.165,pants,.108,.115);R.tube(p[kn],p[ft],r,.108,.115,pants,.088,.095);
   const heel=on(p[ft],0,-.035,-.065),toe=on(p[ft],0,-.045,.165);
   R.tube(on(p[ft],0,.04),on(p[ft],0,-.05),r,.098,.11,shoe,.105,.12);R.tube(heel,toe,r,.11,.085,shoe,.1,.055);
   if(near)R.tube(on(p[ft],0,-.078,-.07),on(p[ft],0,-.078,.17),r,.118,.022,tint([.32,.28,.24]),.108,.022)}
  // голова и шея
- const hu=V.norm(V.sub(p[0],p[1]));let hf=upright?[Math.sin(this.yaw+this.look),0,Math.cos(this.yaw+this.look)]:f;
+ const off=this.cut?.pts.has(0),hu=off?V.norm([Math.sin(this.yaw)*.9,.45,Math.cos(this.yaw)*.9]):V.norm(V.sub(p[0],p[1]));let hf=upright?[Math.sin(this.yaw+this.look),0,Math.cos(this.yaw+this.look)]:f;
  const hr=V.norm(V.cross(hu,hf));hf=V.cross(hr,hu);
  const at=(x,y,z=0)=>V.add(p[0],V.add(V.mul(hr,x),V.add(V.mul(hu,y),V.mul(hf,z)))),
   bx=(x,y,z,w,h,d,c)=>R.limb(at(x,y-h/2,z),at(x,y+h/2,z),hr,w,d,c),tb=(x,y0,y1,z,w0,d0,c,w1=w0,d1=d0)=>R.tube(at(x,y0,z),at(x,y1,z),hr,w0,d0,c,w1,d1);
  const face=tint(this.shock>0?[.55,.75,1]:this.blind>0?[.85,.32,.28]:L.skin),hair=tint(L.hair),shade=V.mul(face,.86),ink=[.03,.02,.02],scared=this.fear>0&&!this.dead,st=L.style;
- R.tube(on(p[1],0,.12,-.005),at(0,-.1,-.012),hr,.108,.108,shade,.09,.095);
+ if(!off){const a=on(p[1],0,.1,-.005),b=at(0,-.1,-.012);R.tube(a,b,hr,.112,.112,shade,.092,.097)}
  tb(0,-.145,-.075,.012,.135,.17,face,.215,.225);tb(0,-.075,.085,0,.215,.225,face,.232,.245);tb(0,.085,.14,0,.232,.245,face,.21,.22);
  for(const s of[-1,1]){tb(s*.12,-.035,.035,-.012,.032,.05,shade);bx(s*.133,0,-.008,.006,.035,.022,V.mul(face,.65))}
  // волосы: 0 ёжик, 1 пробор, 2 длинные, 3 кепка, 4 ирокез, 5 хвост
@@ -68,6 +68,7 @@ GoreDoll.prototype.draw=function(){
  if(st===4){for(let i=0;i<6;i++){const z=.09-i*.04;R.tube(at(0,.12,z),at(0,.235-Math.abs(i-2)*.012,z-.012),hr,.045,.04,hair,.02,.02)}for(const s of[-1,1])bx(s*.107,.07,-.04,.008,.08,.17,V.mul(hair,.7))}
  if(st===3){const cap=tint(L.shirt);tb(0,.085,.17,-.005,.252,.262,cap,.19,.2);R.tube(at(0,.098,.11),at(0,.085,.215),hr,.19,.018,cap,.15,.014);bx(0,.175,-.005,.03,.014,.03,dark);tb(0,-.03,.09,-.105,.22,.055,hair)}
  if(near){for(const s of[-1,1]){const x=s*.052;
+   if(this.faint>0&&!this.dead){bx(x,.015,.125,.046,.008,.008,ink);continue}
    if(this.dead){R.limb(at(x-.022,.036,.127),at(x+.022,-.004,.127),hf,.009,.006,ink);R.limb(at(x-.022,-.004,.127),at(x+.022,.036,.127),hf,.009,.006,ink);continue}
    const h=scared?.038:.022;bx(x,.015,.12,.046,h,.009,[.82,.8,.78]);bx(x,.015,.126,scared?.012:.019,Math.min(h,.022),.005,L.eye);bx(x,.015,.129,.008,.009,.003,ink);
    bx(x,.015+h/2+.004,.124,.054,.008,.012,shade);R.limb(at(x-s*.031,.055+(scared?.03:0),.124),at(x+s*.033,.058,.122),hu,.015,.012,V.mul(hair,.85))}
@@ -76,7 +77,7 @@ GoreDoll.prototype.draw=function(){
   else{bx(0,-.069,.123,.064,.01,.008,tint([.4,.15,.13]));bx(0,-.08,.122,.048,.011,.008,tint([.62,.3,.26]))}
   if(L.beard){const bc=V.mul(hair,.85);tb(0,-.15,-.095,.03,.15,.19,bc,.2,.22);bx(0,-.054,.127,.075,.012,.01,bc);for(const s of[-1,1])bx(s*.1,-.06,.045,.022,.09,.11,bc)}}
  if(L.kind)npcExtras(L,{at,on,p,hr,hu,hf,r,tint,near});
- for(const w of this.wounds)R.box(...V.add(p[w.part],w.off),.075,.075,.075,[.36,0,0])};
+ drawInside(this,p,on,r);drawGear(this,p,on,at,hr);drawWounds(this,p,at)};
 const M={k:[.07,.07,.08],g:[.23,.24,.27],s:[.62,.64,.68],w:[.5,.29,.13],t:[.66,.55,.36],o:[.25,.3,.16],r:[.75,.08,.06],c:[.1,.9,1],y:[.95,.75,.1],b:[.85,.88,.92]};
 // b: брусок [x,y,z,ширина,высота,длина,цвет,наклон]; c: цилиндр [x,y,z0,z1,радиус,цвет]
 const b=(...a)=>['b',...a],c=(...a)=>['c',...a];
