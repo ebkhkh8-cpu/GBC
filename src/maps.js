@@ -18,6 +18,6 @@ boxes:[...room(24,5,[.25,.24,.22],[.35,.3,.25]),[-12,1.3,4,6,2.6,2.6,[.55,.2,.12
 const rnd=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
 function scenery(m){
  if(m.grass)for(let i=0;i<2600;i++){const s=m.grass-1,x=(rnd(i,1)*2-1)*s,z=(rnd(i,2)*2-1)*s;if(Math.abs(x)<2.6&&Math.abs(z-10)<2.6)continue;
-  const h=.1+rnd(i,3)*.16,g=.14+rnd(i,4)*.16,c=[g*.55,g,g*.2],up=[0,1,0];R.vert([x-.05,0,z],up,c);R.vert([x+.05,0,z],up,c);R.vert([x+(rnd(i,5)-.5)*.1,h,z],up,c)}
+  const h=.04+rnd(i,3)*.07,g=.14+rnd(i,4)*.16,c=[g*.55,g,g*.2],up=[0,1,0];R.vert([x-.05,0,z],up,c);R.vert([x+.05,0,z],up,c);R.vert([x+(rnd(i,5)-.5)*.1,h,z],up,c)}
  if(m.sky)for(let i=0;i<14;i++){const x=(rnd(i,6)*2-1)*45,z=(rnd(i,7)*2-1)*45,y=17+rnd(i,8)*6;
   for(let j=0;j<5;j++){const w=4+rnd(i*7+j,9)*5,c=.86+rnd(i*7+j,10)*.14;R.box(x+(j-2)*2.4,y+rnd(i*7+j,11)*1.2,z+(rnd(i*7+j,12)-.5)*4,w,1+rnd(j,i)*1.2,w*.7,[c,c,c*1.03])}}}

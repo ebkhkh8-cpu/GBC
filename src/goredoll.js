@@ -1,5 +1,5 @@
 // GoreDoll: 11 точек, кости, лимиты суставов, «мышцы», урон по зонам.
-const POSE=[[0,1.78,.01],[0,1.45,0],[0,1,0],[-.29,1.19,-.01],[-.31,.9,.02],[.29,1.19,-.01],[.31,.9,.02],[-.11,.55,.015],[-.125,.09,0],[.11,.55,.015],[.125,.09,0]];
+const POSE=[[0,1.78,0],[0,1.45,.01],[0,1,-.005],[-.29,1.19,-.01],[-.31,.9,.02],[.29,1.19,-.01],[.31,.9,.02],[-.11,.55,.015],[-.125,.09,0],[.11,.55,.015],[.125,.09,0]];
 const SKIN=[.85,.62,.48],PANTS=[.16,.18,.28];
 // [a,b,толщина,зона,цвет]
 const BONES=[[1,2,.17,'torso'],[1,3,.07,'arm'],[3,4,.06,'arm',SKIN],[1,5,.07,'arm'],[5,6,.06,'arm',SKIN],[2,7,.09,'leg',PANTS],[7,8,.075,'leg',PANTS],[2,9,.09,'leg',PANTS],[9,10,.075,'leg',PANTS]];
@@ -21,6 +21,7 @@ class GoreDoll{
   if(bloodN){FX.blood(point,dir,bloodN);this.bleed=Math.min(8,this.bleed+dmg/15);if(this.wounds.length<12)this.wounds.push({part,off:V.sub(point,P.p),t:4+Math.min(8,dmg/8),power:Math.min(1.6,.35+d/60)})}
   if(this.dead)this.knock(999);else if(impulse>=6||d>=40||(zone==='leg'&&this.legs<=0&&this.legs+dmg>0))this.knock(1.5+d/40);else this.stun=Math.max(this.stun,.35)}
  update(dt,player){
+  this.tg=null;
   if(this.gun&&(this.dead||this.down>0||this.car))this.dropGun(player);
   if(this.down>0)this.job=null;
   if(!this.frozen)this.bleedFx(dt,player);
@@ -50,12 +51,13 @@ class GoreDoll{
     if(fs==='surrender'){const tr=Math.sin(this.ft*40+i)*.015;x+=tr;if(i===3||i===5){x*=1.35;z=-.08}if(i===4||i===6){x*=1.5;y=1.0;z=-.15}if(i<2){z-=.1;y-=.08}if(i===7||i===9){y-=.04;z+=.14}if(i===2)y-=.08}
     if(!fs||fs==='flee'||fs==='run')[x,y,z]=this.poseHook(i,x,y,z);
     const t=[this.root[0]+x*c+z*s,this.root[1]+y,this.root[2]-x*s+z*c],a=this.pts[i];
-    for(let j=0;j<3;j++){const d=(t[j]-a.p[j])*k;a.p[j]+=d;a.o[j]+=d*.85}});
+    (this.tg??=[])[i]=t;for(let j=0;j<3;j++){const d=(t[j]-a.p[j])*k;a.p[j]+=d;a.o[j]+=d*.85}});
    // потеря равновесия: таз увело далеко от опоры
    if(this.power>.9&&Math.hypot(pel[0]-this.root[0],pel[2]-this.root[2])>.65)this.knock(1.5);
   }else this.power=0;
   for(let n=0;n<8;n++){if(this.pin)this.pts[this.pin.i].p=[...this.pin.p];solve(this.pts,this.links||LINKS);for(const a of this.pts)collide(a)}
   if(this.pin){this.pts[this.pin.i].p=[...this.pin.p];this.pin=null}
+  if(this.tg&&this.power>.9){const k=(this.power-.9)*10*.75;this.tg.forEach((t,i)=>{if(!t)return;const a=this.pts[i];for(let j=0;j<3;j++){a.p[j]+=(t[j]-a.p[j])*k;a.o[j]+=(a.p[j]-a.o[j])*k}})}
   for(const a of this.pts)if(a.hit>.2){FX.blood(a.p,[0,1,0],4);this.hp-=a.hit*30}}
  ai(dt,player){
   this.think-=dt;this.phase+=dt*(this.blind>0?5:8);

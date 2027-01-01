@@ -16,7 +16,7 @@ precision mediump float;
 #endif
 varying vec3 vp,vn;varying vec4 vc;uniform float sk;uniform vec3 eye,fog,sun,fp;uniform float flash;
 void main(){if(sk>.5){gl_FragColor=vc;return;}vec3 col=vc.rgb;if(dot(vn,vn)>.1){vec3 n=normalize(vn);float d=max(dot(n,sun),0.);
-if(n.y>.9&&vp.y<.25){vec2 q=floor(vp.xz*3.);col*=.9+.2*fract(sin(dot(mod(q,61.),vec2(12.9898,78.233)))*437.5);}
+if(n.y>.9&&vp.y<.25){vec2 q=floor(vp.xz*3.);col*=1.+(fract(sin(dot(mod(q,61.),vec2(12.9898,78.233)))*437.5)-.5)*.16*(1.-smoothstep(6.,22.,length(vp-eye)));}
 vec3 e=normalize(eye-vp);float hi=max(col.r,max(col.g,col.b)),lo=min(col.r,min(col.g,col.b)),metal=1.-clamp((hi-lo)*3.,0.,1.);
 float sp=pow(max(dot(reflect(-sun,n),e),0.),24.),fr=pow(1.-max(dot(n,e),0.),3.);
 col*=.36+.16*n.y+.62*d;col+=sp*(.07+.22*metal)+fog*fr*(.05+.16*metal);vec3 l=fp-vp;float q=length(l);col+=vc.rgb*vec3(1.,.7,.35)*flash*max(dot(n,l/q),0.)*4./(1.+q*q*.2);}

@@ -50,7 +50,7 @@ ride(dt){const t=this.trans;if(t&&(t.t-=dt)<=0){this.trans=null;const v=t.v;
 player(dt){const k=this.keys,c=this.cam,m=MAPS[this.map];
  let f=this.move[1]+(k.KeyW?1:0)-(k.KeyS?1:0),s=this.move[0]+(k.KeyD?1:0)-(k.KeyA?1:0);const sp=(k.ShiftLeft?8:4.8)*dt;
  const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),feet=c.pos[1]-1.65;
- const free=(x,z,y)=>!W.boxes.some(b=>Math.abs(x-b[0])<b[3]/2+.3&&Math.abs(z-b[2])<b[5]/2+.3&&y+.02<b[1]+b[4]/2&&y+1.7>b[1]-b[4]/2);
+ const free=(x,z,y)=>!W.boxes.some(b=>Math.abs(x-b[0])<b[3]/2+.3&&Math.abs(z-b[2])<b[5]/2+.3&&y+.001<b[1]+b[4]/2&&y+1.7>b[1]-b[4]/2);
  for(const[axis,d]of[[0,(-sy*f+cy*s)*sp],[2,(-cy*f-sy*s)*sp]]){const p=[...c.pos];p[axis]+=d;
   if(free(p[0],p[2],feet))c.pos=p;else if(free(p[0],p[2],feet+.36)&&this.ground){c.pos=[p[0],p[1]+.36,p[2]]}}
  this.vy-=W.grav*dt;if((k.Space||this.jump)&&this.ground)this.vy=7;this.jump=false;
@@ -99,7 +99,8 @@ hud(){const a=ARSENAL,w=a.w,al=this.dolls.filter(d=>!d.dead).length;
  const v=this.driving||this.nearCar();if(this.driving)$('wep').textContent=`${v.s.name} · ${v.speed*3.6|0} км/ч · ${Math.max(0,v.hp/v.s.hp*100|0)}%`;
  $('note').textContent=this.noteT>0?this.note:v&&!this.driving?`${v.s.name}${v.locked?' · заперто':''}`:''},
 frame(t){const real=Math.min(.1,(t-(this.last||t))/1000);this.last=t;this.fps=(this.fps||60)*.95+(real?1/real:60)*.05;
- if(this.paused){}else if(this.hitstop>0)this.hitstop-=real;else{this.acc=Math.min((this.acc||0)+real,.05);while(this.acc>=1/60){this.step(1/60);this.acc-=1/60}}
+ let idle=false;if(this.paused){}else if(this.hitstop>0)this.hitstop-=real;else{this.acc=Math.min((this.acc||0)+real,.05);idle=this.acc<1/60-.002;while(this.acc>=1/60-.002){this.step(1/60);this.acc=Math.max(0,this.acc-1/60)}}
+ if(idle){requestAnimationFrame(t=>this.frame(t));return}
  this.shake=Math.max(0,this.shake-real*1.5);this.kick*=Math.pow(.002,real);this.flash=Math.max(0,this.flash-real*12);this.swing=Math.max(0,this.swing-real*(this.swingRate||5));this.equip=Math.max(0,(this.equip||0)-real*3.5);
  const held=ARSENAL.cat+':'+ARSENAL.idx[ARSENAL.cat];if(held!==this.held_){this.held_=held;this.equip=1;this.swing=0}
  this.render();this.hud();requestAnimationFrame(t=>this.frame(t))}};
